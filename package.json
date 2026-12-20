@@ -1,0 +1,22 @@
+{
+  "_comment": "Root npm-workspaces manifest. Orchestrates dev servers, migrations, typechecking and tests.",
+  "name": "dailytracker",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "npm run dev -w @dailytracker/server",
+    "dev:web": "npm run dev -w @dailytracker/web",
+    "db:up": "docker compose up -d mysql",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run migrate -w @dailytracker/server",
+    "build": "npm run build -w @dailytracker/web",
+    "typecheck": "npm run typecheck -w @dailytracker/shared && npm run typecheck -w @dailytracker/server && npm run typecheck -w @dailytracker/web",
+    "test": "npm run test -w @dailytracker/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.6.3"
+  }
+}

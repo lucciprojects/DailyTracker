@@ -1,0 +1,1 @@
+-- Initial schema: members, groups, group_members, group_games, score_entries, messages, plus all indexes.

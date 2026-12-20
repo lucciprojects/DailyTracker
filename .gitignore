@@ -1,0 +1,17 @@
+# Dependencies and local environment
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Local database volume data
+mysql_data/
+
+# Editor and OS noise
+.DS_Store
+.vscode/

@@ -1,0 +1,6 @@
+// Server TypeScript config: Node types, includes source and tests.
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node"], "noEmit": true },
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
+}
