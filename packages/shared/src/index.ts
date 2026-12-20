@@ -1,1 +1,5 @@
-// Barrel file re-exporting shared entities, game types and API DTOs.
+// Barrel file: one import path for all shared types.
+
+export * from "./entities";
+export * from "./games";
+export * from "./api";

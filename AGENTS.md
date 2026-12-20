@@ -7,7 +7,7 @@
 
 ## Current state
 
-This repository is a **scaffold**. Every source/config file contains only a short comment describing what it will do. There is no working implementation yet. The implementation phase will fill these files in without changing the layout unless this document is updated too.
+The core MVP is implemented (Express API + React/Vite web + MySQL schema/migration + two game parsers). Some planned-but-not-yet-built endpoints remain listed below as **not implemented**; do not remove their placeholder files without a structural update here.
 
 ## Repository tree
 
@@ -40,9 +40,10 @@ DailyTracker/
 │  │     │  │  ├─ types.ts                   # Parser/detection/result types
 │  │     │  │  ├─ catalog.ts                 # Built-in game catalog and metadata
 │  │     │  │  ├─ registry.ts                # Slug -> definition map and paste detection
-│  │     │  │  └─ parsers/
-│  │     │  │     ├─ wordle.ts               # Wordle identify() + parse()
-│  │     │  │     └─ connections.ts          # Connections identify() + parse()
+│  │     │  │  ├─ parsers/
+│  │     │  │  │  ├─ wordle.ts               # Wordle identify() + parse()
+│  │     │  │  │  └─ connections.ts          # Connections identify() + parse()
+│  │     │  │  └─ games.routes.ts            # GET /api/games catalog endpoint
 │  │     │  ├─ members/
 │  │     │  │  ├─ members.repo.ts            # SQL for global member identity
 │  │     │  │  └─ members.service.ts         # Resolve/create member by browser token
@@ -153,7 +154,9 @@ Key indexes to preserve:
 - Paste handling: `identify()` selects a game (with ambiguity/override), `parse()` must succeed or the upload is rejected with `422 UNPARSEABLE_PASTE`. Store the **exact** paste verbatim; normalize only a copy used for matching.
 - Stats: daily view is the raw `score_value` for a date; weekly/all-time use `AVG(score_value)`. Ranking direction comes from the catalog flag `lowerIsBetter`.
 
-## API surface (planned routes)
+## API surface
+
+Implemented:
 
 - `GET /api/games` — built-in catalog.
 - `POST /api/scores/preview` — detect candidates from a paste without saving.
@@ -163,17 +166,20 @@ Key indexes to preserve:
 - `POST /api/groups/join` — join by hex code.
 - `GET /api/groups/:hex` — group detail, active games, members, viewer role.
 - `PUT /api/groups/:hex/games` — owner only; enabled games/order.
-- `PATCH /api/groups/:hex/members/:memberId/nickname` — owner/self nickname edit or clear.
-- `DELETE /api/groups/:hex/members/:memberId` — owner-only soft removal.
 - `GET /api/groups/:hex/scores` — group timeline (day/week/all filtering).
 - `GET /api/groups/:hex/leaderboard` — rankings by game and period.
 - `GET/POST /api/groups/:hex/messages` — group chat.
+
+Not implemented yet (placeholders/routes reserved):
+
+- `PATCH /api/groups/:hex/members/:memberId/nickname` — owner/self nickname edit or clear.
+- `DELETE /api/groups/:hex/members/:memberId` — owner-only soft removal.
 
 ## Agent conventions / do-not-break rules
 
 1. Update **`AGENTS.md`** for every structural change, in the same change.
 2. Update **`docs/SETUP.md`** when dependencies, scripts, env vars, or deployment steps change.
-3. Keep files as placeholder comments only until the implementation phase is explicitly started.
+3. Keep changes small and readable. Prefer simple code over abstractions.
 4. Never add `group_id` to `score_entries`; scores belong to members.
 5. Never hard-delete a `group_members` row with an owner still attached; soft-remove with `left_at`.
 6. Keep one game per parser file; register new games in `catalog.ts`/`registry.ts`.

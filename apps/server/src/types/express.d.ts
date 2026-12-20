@@ -1,1 +1,11 @@
-// TypeScript augmentation adding req.member, set by the member middleware.
+// Adds the resolved member to Express requests.
+
+import type { Member } from "@dailytracker/shared";
+
+declare global {
+  namespace Express {
+    interface Request {
+      member?: Member;
+    }
+  }
+}

@@ -1,1 +1,8 @@
-// Entry point: loads environment variables, creates the Express app and starts the HTTP listener.
+// Starts the HTTP listener.
+
+import { app } from "./app.js";
+import { env } from "./config/env.js";
+
+app.listen(env.port, () => {
+  console.log(`API listening on http://localhost:${env.port}`);
+});

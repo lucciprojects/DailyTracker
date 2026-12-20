@@ -5,7 +5,7 @@ This document covers two things:
 1. Getting your computer ready to **run DailyTracker locally**.
 2. Options for **hosting it for free**, including what GitHub Pages can and cannot do.
 
-> The scripts referenced below are declared in `package.json`, but the source files are still placeholders. They will work after the implementation phase.
+> The core app is implemented. If something fails locally, check the troubleshooting section first (especially MySQL auth/startup on Linuxbrew).
 
 ---
 
@@ -14,7 +14,7 @@ This document covers two things:
 | Tool | Why | Recommended version |
 |---|---|---|
 | Node.js + npm | Runs the Express API and Vite build tooling | Node 22 LTS (Node 20+ also works), npm 10+ |
-| Docker Desktop (or local MySQL 8) | Hosts the MySQL database | MySQL 8.0 |
+| Linuxbrew MySQL 8 (or Docker Engine) | Hosts the MySQL database | MySQL 8.0 |
 | Git | Clone/push the repo | Any current version |
 | VS Code (optional) | Editor | Any current version |
 
@@ -35,17 +35,43 @@ nvm use 22
 xcode-select --install
 ```
 
-### Linux (Debian/Ubuntu)
+### Linux (Ubuntu) — Linuxbrew setup
+
+This assumes you already use Linuxbrew (`brew`). If `brew` is not on your `PATH`, load it first (adjust the prefix if yours is `~/.linuxbrew`):
 
 ```bash
-# Node via nvm
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
-nvm install 22
-nvm use 22
+echo 'eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"' >> ~/.profile
+eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+brew --version
+```
 
-# Docker Engine
+Install Node and Git with Linuxbrew:
+
+```bash
+brew update
+brew install node@22 git
+
+# If you prefer whatever Node version Linuxbrew currently ships:
+# brew install node
+```
+
+Versioned formulae are keg-only. If `node --version` still shows an older Node, link it:
+
+```bash
+brew link --overwrite node@22
+```
+
+Optional: install MySQL 8 with Linuxbrew instead of using Docker:
+
+```bash
+brew install mysql@8.0
+```
+
+Docker Engine is still an alternative if you prefer the repo's `npm run db:up` script:
+
+```bash
 sudo apt-get update
-sudo apt-get install -y docker.io docker-compose-plugin git
+sudo apt-get install -y docker.io docker-compose-plugin
 sudo usermod -aG docker $USER   # log out/in afterwards
 ```
 
@@ -61,8 +87,9 @@ Verify everything:
 ```bash
 node --version
 npm --version
-docker --version
+brew --version
 git --version
+docker --version   # only if you chose the Docker option
 ```
 
 ---
@@ -78,7 +105,7 @@ cp .env.example .env
 
 `npm install` at the **root** installs every workspace (`apps/server`, `apps/web`, `packages/shared`). Do not run `npm install` inside each app.
 
-Open `.env` and adjust values if needed. Defaults are set up to work with the bundled Docker MySQL.
+Open `.env` and adjust values if needed. The DB defaults work with either the bundled Docker MySQL or a Linuxbrew MySQL 8 instance using the credentials created in section 4.
 
 ### Environment variables
 
@@ -100,7 +127,37 @@ Open `.env` and adjust values if needed. Defaults are set up to work with the bu
 
 ## 4. Start MySQL
 
-### With Docker (recommended)
+### With Linuxbrew on Ubuntu (your setup)
+
+```bash
+brew services start mysql@8.0
+brew services list | grep mysql
+```
+
+Create the database and app user:
+
+```bash
+mysql -u root <<'SQL'
+CREATE DATABASE IF NOT EXISTS dailytracker;
+CREATE USER IF NOT EXISTS 'dailytracker'@'localhost' IDENTIFIED BY 'dailytracker';
+GRANT ALL PRIVILEGES ON dailytracker.* TO 'dailytracker'@'localhost';
+FLUSH PRIVILEGES;
+SQL
+```
+
+If your Linuxbrew MySQL root account has a password, use `mysql -u root -p` and enter it.
+
+If `brew services` cannot start because there is no active systemd user session, run the server manually in another terminal:
+
+```bash
+$(brew --prefix)/opt/mysql@8.0/bin/mysqld_safe --datadir="$(brew --prefix)/var/mysql"
+```
+
+Leave that terminal open while you develop; stop it with `Ctrl+C`.
+
+`MYSQL_ROOT_PASSWORD` in `.env` is only used by Docker Compose — ignore it for the Linuxbrew MySQL setup.
+
+### With Docker (alternative)
 
 ```bash
 npm run db:up
@@ -112,18 +169,9 @@ This starts MySQL 8 on port `3306` with a persistent volume (`mysql_data`). To s
 npm run db:down
 ```
 
-### Without Docker
+### Other local MySQL installs
 
-Install MySQL 8 locally, start the service, then run:
-
-```sql
-CREATE DATABASE dailytracker;
-CREATE USER 'dailytracker'@'localhost' IDENTIFIED BY 'dailytracker';
-GRANT ALL PRIVILEGES ON dailytracker.* TO 'dailytracker'@'localhost';
-FLUSH PRIVILEGES;
-```
-
-Then make sure `.env` uses `DB_HOST=127.0.0.1` and the same credentials.
+If MySQL is installed another way, start it and run the same `CREATE DATABASE` / `CREATE USER` / `GRANT` SQL shown above. Then make sure `.env` uses `DB_HOST=127.0.0.1` and those credentials.
 
 ---
 
@@ -147,7 +195,7 @@ Open:
 | `npm run dev:server` | API only |
 | `npm run dev:web` | Web only |
 | `npm run db:migrate` | Apply SQL migrations |
-| `npm run db:up` / `npm run db:down` | Start/stop Docker MySQL |
+| `npm run db:up` / `npm run db:down` | Start/stop Docker MySQL (Docker option only; with Linuxbrew use `brew services start/stop mysql@8.0`) |
 | `npm run typecheck` | Type-check every workspace |
 | `npm test` | Run server tests (Vitest) |
 | `npm run build` | Build the web app for deployment |
@@ -167,8 +215,12 @@ Installed automatically by `npm install` at the root:
 
 ## 7. Troubleshooting
 
-- **`ECONNREFUSED 127.0.0.1:3306`** — MySQL isn't running or isn't ready. Run `npm run db:up` and wait for the health check.
-- **Port already in use** — change `PORT` (API) or the Vite port, or stop the other process.
+- **`ECONNREFUSED 127.0.0.1:3306`** — MySQL isn't running or isn't ready. With Linuxbrew run `brew services list` and `brew services restart mysql@8.0`; with Docker run `npm run db:up` and wait for the health check.
+- **`brew: command not found`** — add the Linuxbrew shellenv line from section 2 to `~/.profile` (or `~/.zshrc` if you use zsh), then open a new terminal.
+- **`Error: No available formula node@22`** — run `brew update`; if it still fails, use `brew install node` for the current stable Node.
+- **`node --version` shows the wrong version** — run `brew link --overwrite node@22` and open a new terminal.
+- **`mysql: command not found`** — use `$(brew --prefix)/opt/mysql@8.0/bin/mysql` in the commands above, or run `brew link mysql@8.0`.
+- **Port already in use** — change `PORT` (API) or the Vite port, or stop the other process. If another MySQL is already on `3306`, stop it or change `DB_PORT` in `.env`.
 - **CORS errors in the browser** — make sure `WEB_ORIGIN` matches the exact URL you open (including port).
 - **`tsx: command not found`** — re-run `npm install` at the repo root; do not install per workspace.
 - **Emoji pastes render differently** — the app may normalize a copy for parsing but stores the original text verbatim; check the raw paste display first.
@@ -224,7 +276,7 @@ Look at current free/hobby tiers from providers such as PlanetScale (MySQL-compa
 4. MySQL → whichever managed host currently offers a free/hobby tier.
 5. Set `WEB_ORIGIN`, `DB_*`, and `VITE_API_BASE_URL` in the host dashboards, not in committed files.
 
-Deployment scripts/config (GitHub Actions, render.yaml, etc.) are intentionally **not** in this scaffold. They will be added during implementation and this file will be updated at that time.
+Deployment scripts/config (GitHub Actions, render.yaml, etc.) are intentionally not included yet. Add them when you pick a host, and update this file in the same change.
 
 ---
 
