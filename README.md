@@ -1,35 +1,23 @@
 # DailyTracker
 
-A website for pasting daily game results once and seeing them appear in every group you belong to, with friend rankings and group chat.
+Paste your daily game scores once, track your own stats, and compare with friends in groups.
 
-**Stack:** Node.js + TypeScript, Express, `tsx`, MySQL 8, React + Vite, npm workspaces.
+## Stack
 
-## Current status
-
-The core app is implemented:
-
-- create/join a group by hex code
-- paste Wordle or Connections scores (auto-detected, unparseable pastes rejected)
-- scores are stored once per member and show up in every group they belong to
-- group timeline, simple leaderboard (day/week/all), and group chat
-- owner can enable/disable built-in games for a group
+- **Frontend:** React + Vite (static, GitHub Pages friendly)
+- **Backend:** Supabase (Postgres + Auth + RLS)
+- **Shared:** TypeScript types + game parsers
 
 ## Quick start
 
+1. Create a Supabase project and run `supabase/migrations/001_init.sql`.
+2. Enable Google auth in Supabase (Authentication -> Providers -> Google).
+3. Copy `.env.example` to `.env` and set your Supabase URL + anon key.
+4. Install and run:
+
 ```bash
 npm install
-cp .env.example .env
-# start MySQL (see docs/SETUP.md for Linuxbrew/Docker)
-npm run db:migrate
 npm run dev
 ```
 
-- Web: <http://localhost:5173>
-- API: <http://localhost:3000/api>
-
-## Documents
-
-- [`AGENTS.md`](./AGENTS.md) — canonical structure map for coding agents. **Must be updated whenever the file/folder layout changes.**
-- [`docs/SETUP.md`](./docs/SETUP.md) — how to configure your machine, run MySQL/npm locally, and options for hosting the site for free.
-
-See [`docs/SETUP.md`](./docs/SETUP.md) for OS-specific installation steps and deployment notes.
+See [docs/SETUP.md](docs/SETUP.md) for full setup (Supabase, Google OAuth, GitHub Pages).

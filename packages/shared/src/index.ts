@@ -1,5 +1,8 @@
-// Barrel file: one import path for all shared types.
+// Barrel exports for the shared contract between server and web.
 
-export * from "./entities";
-export * from "./games";
-export * from "./api";
+export * from "./entities.js";
+export * from "./games.js";
+export * from "./api.js";
+export * from "./games/catalog.js";
+export * from "./games/registry.js";
+export * from "./games/types.js";

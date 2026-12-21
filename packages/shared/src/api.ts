@@ -12,7 +12,10 @@ export type CreateGroupRequest = {
 };
 
 export type CreateGroupResponse = {
+  id: number;
   hexCode: string;
+  name: string;
+  ownerMemberId: string;
 };
 
 export type JoinGroupRequest = {
@@ -20,7 +23,11 @@ export type JoinGroupRequest = {
 };
 
 export type JoinGroupResponse = {
+  id: number;
   hexCode: string;
+  name: string;
+  ownerMemberId: string;
+  joined: boolean;
 };
 
 export type MyGroupsResponse = {
@@ -76,7 +83,7 @@ export type LeaderboardQuery = {
 };
 
 export type LeaderboardRow = {
-  memberId: number;
+  memberId: string;
   displayName: string;
   score: number;
   entries: number;

@@ -1,6 +1,6 @@
 // Types and errors shared by the game catalog, registry and parsers.
 
-import type { GameInfo } from "@dailytracker/shared";
+import type { GameInfo } from "../games.js";
 
 export type ParseResult = {
   scoreValue: number;

@@ -1,6 +1,6 @@
 // Detects candidate games from a paste and parses with an explicitly chosen game.
 
-import type { DetectionCandidate } from "@dailytracker/shared";
+import type { DetectionCandidate } from "../games.js";
 import { findGame, games } from "./catalog.js";
 import { UnparseablePasteError } from "./types.js";
 
