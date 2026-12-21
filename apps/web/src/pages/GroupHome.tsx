@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { Period } from "@dailytracker/shared";
+import { api } from "../api/client";
 import { ChatPanel } from "../components/ChatPanel";
 import { DayTimeline } from "../components/DayTimeline";
 import { Leaderboard } from "../components/Leaderboard";
@@ -20,16 +21,29 @@ const daysAgoStr = (n: number) => {
 
 export function GroupHome() {
   const { hex = "" } = useParams();
-  const { group, error: groupError } = useGroup(hex);
+  const { group, error: groupError, reload } = useGroup(hex);
   const { scores, error: scoresError } = useScores(hex);
   const [game, setGame] = useState("");
   const [period, setPeriod] = useState<Period>("day");
+  const [copied, setCopied] = useState(false);
+  const [joining, setJoining] = useState(false);
 
   useEffect(() => {
     if (!game && group?.games[0]) setGame(group.games[0].slug);
   }, [game, group]);
 
+  useEffect(() => {
+    if (!groupError || joining) return;
+    if (groupError.includes("Join this group first") || groupError.includes("NOT_A_MEMBER")) {
+      setJoining(true);
+      api.joinGroup({ hexCode: hex.toUpperCase() }).then(() => reload()).catch(() => setJoining(false));
+    }
+  }, [groupError, joining, hex, reload]);
+
   if (groupError) {
+    if (joining || groupError.includes("Join this group first") || groupError.includes("NOT_A_MEMBER")) {
+      return <main className="page"><p className="muted">Joining group…</p></main>;
+    }
     return <main className="page"><p className="error">{groupError}</p><Link to="/groups">Back</Link></main>;
   }
   if (!group) return <main className="page"><p className="muted">Loading…</p></main>;
@@ -41,20 +55,30 @@ export function GroupHome() {
     return true;
   });
 
+  const share = async () => {
+    const url = `${window.location.origin}${window.location.pathname}#/g/${group.group.hexCode}`;
+    const text = `Join my daily game group on DailyTracker!!!\n${url}\n\nGroup code: ${group.group.hexCode}`;
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
   return (
     <main className="page">
       <div className="topbar">
         <Link to="/groups">‹ Groups</Link>
-        <div className="brand">{group.group.name}</div>
+        <div />
         {group.isOwner ? <Link to={`/g/${hex}/settings`}>Settings</Link> : <span />}
       </div>
 
-      <div className="card">
-        <div className="muted">Group code</div>
-        <div style={{ fontSize: "1.4rem", fontWeight: 700, letterSpacing: "0.08em" }}>{group.group.hexCode}</div>
-        <div className="muted" style={{ marginTop: ".5rem" }}>
-          {group.members.map((m) => m.displayName).join(", ")}
+      <div className="card group-hero">
+        <div className="row between wrap" style={{ alignItems: "flex-start" }}>
+          <div>
+            <div className="group-title">{group.group.name}</div>
+          </div>
+          <button type="button" className="secondary" onClick={() => void share()}>{copied ? "Copied!" : "Share group"}</button>
         </div>
+        <div className="group-code">Code: {group.group.hexCode}</div>
       </div>
 
       <div className="stack">

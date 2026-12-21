@@ -1,4 +1,4 @@
-// Groups tab: your groups, personal tracker, and create/join.
+// Groups tab: personal scores first, then groups, with compact create/join actions.
 
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -12,6 +12,7 @@ export function GroupsList() {
   const [name, setName] = useState("");
   const [hexCode, setHexCode] = useState("");
   const [error, setError] = useState("");
+  const [mode, setMode] = useState<"none" | "create" | "join">("none");
 
   const load = async (): Promise<void> => {
     try {
@@ -29,9 +30,12 @@ export function GroupsList() {
     e.preventDefault();
     setError("");
     try {
-      await api.createGroup({ name });
+      const result = await api.createGroup({ name });
       setName("");
+      setMode("none");
       await load();
+      // send them to the new group
+      window.location.hash = `#/g/${result.hexCode}`;
     } catch (err) {
       setError((err as Error).message);
     }
@@ -41,9 +45,11 @@ export function GroupsList() {
     e.preventDefault();
     setError("");
     try {
-      await api.joinGroup({ hexCode: hexCode.trim().toUpperCase() });
+      const result = await api.joinGroup({ hexCode: hexCode.trim().toUpperCase() });
       setHexCode("");
+      setMode("none");
       await load();
+      window.location.hash = `#/g/${result.hexCode}`;
     } catch (err) {
       setError((err as Error).message);
     }
@@ -51,41 +57,59 @@ export function GroupsList() {
 
   return (
     <div className="stack">
-      <div className="list">
-        <Link className="list-item" to="/me">
-          <div>
-            <div className="title">Your scores</div>
-            <div className="sub">Your personal tracker</div>
-          </div>
-          <span className="pill">›</span>
-        </Link>
-        {groups.map((group) => (
-          <Link className="list-item" key={group.id} to={`/g/${group.hexCode}`}>
-            <div>
-              <div className="title">{group.name}</div>
-              <div className="sub">Code: {group.hexCode}</div>
-            </div>
-            <span className="pill">{group.isOwner ? "Owner" : "Member"}</span>
-          </Link>
-        ))}
+      <Link className="hero-card" to="/me">
+        <div>
+          <div className="muted" style={{ marginBottom: ".25rem" }}>Personal tracker</div>
+          <div className="hero-title">Your scores</div>
+          <div className="muted">Stats and history by game</div>
+        </div>
+        <div className="hero-arrow">›</div>
+      </Link>
+
+      <div className="row between" style={{ marginTop: ".5rem" }}>
+        <h2 className="section-title" style={{ margin: 0 }}>Your groups</h2>
+        <div className="row" style={{ gap: ".5rem" }}>
+          <button type="button" className={`small-btn ${mode === "join" ? "active" : ""}`} onClick={() => setMode(mode === "join" ? "none" : "join")}>Join</button>
+          <button type="button" className={`small-btn ${mode === "create" ? "active" : ""}`} onClick={() => setMode(mode === "create" ? "none" : "create")}>New</button>
+        </div>
       </div>
+
+      {mode === "create" && (
+        <div className="card stack">
+          <h3 style={{ margin: 0 }}>Create a group</h3>
+          <form className="stack" onSubmit={create}>
+            <label>Group name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
+            <button type="submit">Create group</button>
+          </form>
+        </div>
+      )}
+
+      {mode === "join" && (
+        <div className="card stack">
+          <h3 style={{ margin: 0 }}>Join a group</h3>
+          <form className="stack" onSubmit={join}>
+            <label>Group code<input value={hexCode} onChange={(e) => setHexCode(e.target.value)} maxLength={8} required /></label>
+            <button type="submit">Join group</button>
+          </form>
+        </div>
+      )}
 
       {error && <p className="error">{error}</p>}
 
-      <div className="card stack">
-        <h2 className="section-title">Create a group</h2>
-        <form className="stack" onSubmit={create}>
-          <label>Group name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
-          <button type="submit">Create</button>
-        </form>
-      </div>
-
-      <div className="card stack">
-        <h2 className="section-title">Join a group</h2>
-        <form className="stack" onSubmit={join}>
-          <label>Group code<input value={hexCode} onChange={(e) => setHexCode(e.target.value)} maxLength={8} required /></label>
-          <button type="submit">Join</button>
-        </form>
+      <div className="list">
+        {groups.length === 0 ? (
+          <div className="card"><p className="muted" style={{ margin: 0 }}>No groups yet. Tap <strong>New</strong> or <strong>Join</strong>.</p></div>
+        ) : (
+          groups.map((group) => (
+            <Link className="group-list-card" key={group.id} to={`/g/${group.hexCode}`}>
+              <div className="row between" style={{ alignItems: "flex-start" }}>
+                <div className="group-list-name">{group.name}</div>
+                <span className="pill">{group.isOwner ? "Owner" : "Member"}</span>
+              </div>
+              <div className="group-list-code">Code: {group.hexCode}</div>
+            </Link>
+          ))
+        )}
       </div>
     </div>
   );

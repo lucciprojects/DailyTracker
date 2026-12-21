@@ -1,7 +1,7 @@
 // App router, auth gate, and tabbed shell.
 
-import type { ReactNode } from "react";
-import { HashRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useEffect, type ReactNode } from "react";
+import { HashRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useMember } from "./hooks/useMember";
 import { GroupHome } from "./pages/GroupHome";
 import { GroupSettings } from "./pages/GroupSettings";
@@ -28,6 +28,37 @@ function Shell({ children, onLogout }: { children: ReactNode; onLogout: () => vo
   );
 }
 
+function PendingRedirect() {
+  const nav = useNavigate();
+  const loc = useLocation();
+  useEffect(() => {
+    const pending = sessionStorage.getItem("pendingPath");
+    if (pending) {
+      sessionStorage.removeItem("pendingPath");
+      nav(pending, { replace: true });
+    } else if (loc.pathname === "/login" || loc.pathname === "/") {
+      nav("/groups", { replace: true });
+    }
+  }, [nav, loc.pathname]);
+  return null;
+}
+
+function GroupsOrPending({ onLogout }: { onLogout: () => void }) {
+  const pending = sessionStorage.getItem("pendingPath");
+  if (pending) return <PendingRedirect />;
+  return <Shell onLogout={onLogout}><GroupsList /></Shell>;
+}
+
+function LoginGate() {
+  const loc = useLocation();
+  useEffect(() => {
+    if (loc.pathname.startsWith("/g/")) {
+      sessionStorage.setItem("pendingPath", loc.pathname);
+    }
+  }, [loc.pathname]);
+  return <Navigate to="/login" replace />;
+}
+
 export default function App() {
   const { member, loading, logout } = useMember();
 
@@ -39,16 +70,17 @@ export default function App() {
         {!member ? (
           <>
             <Route path="/login" element={<Login />} />
-            <Route path="*" element={<Navigate to="/login" replace />} />
+            <Route path="*" element={<LoginGate />} />
           </>
         ) : (
           <>
-            <Route path="/groups" element={<Shell onLogout={() => void logout()}><GroupsList /></Shell>} />
+            <Route path="/groups" element={<GroupsOrPending onLogout={() => void logout()} />} />
             <Route path="/upload" element={<Shell onLogout={() => void logout()}><Upload /></Shell>} />
             <Route path="/me" element={<MyScores />} />
             <Route path="/g/:hex" element={<GroupHome />} />
             <Route path="/g/:hex/settings" element={<GroupSettings />} />
-            <Route path="*" element={<Navigate to="/groups" replace />} />
+            <Route path="/login" element={<PendingRedirect />} />
+            <Route path="*" element={<PendingRedirect />} />
           </>
         )}
       </Routes>
