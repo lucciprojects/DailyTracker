@@ -48,7 +48,7 @@ export function PasteForm({ onSubmit }: Props) {
             required
           />
         </label>
-        <p className="muted" style={{ margin: 0 }}>Saving for today.</p>
+        <p className="muted" style={{ margin: 10 }}></p>
         <div className="actions">
           <button type="button" onClick={() => void check()}>
             Check

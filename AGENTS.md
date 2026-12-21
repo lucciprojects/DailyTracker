@@ -47,7 +47,15 @@ DailyTracker/
 │  │     │  │  ├─ registry.ts                # Slug -> definition map and paste detection
 │  │     │  │  ├─ parsers/
 │  │     │  │  │  ├─ wordle.ts               # Wordle identify() + parse()
-│  │     │  │  │  └─ connections.ts          # Connections identify() + parse()
+│  │     │  │  │  ├─ connections.ts          # Connections identify() + parse()
+│  │     │  │  │  ├─ maptap.ts               # MapTap identify() + parse()
+│  │     │  │  │  ├─ krillion.ts             # Krillion identify() + parse()
+│  │     │  │  │  ├─ catfish.ts              # Catfish identify() + parse()
+│  │     │  │  │  ├─ jetish.ts               # Jetish (Plain) identify() + parse()
+│  │     │  │  │  ├─ ball360.ts              # Ball 360 identify() + parse()
+│  │     │  │  │  ├─ farflung.ts             # Farflung identify() + parse()
+│  │     │  │  │  ├─ daily360.ts             # Daily 360 identify() + parse()
+│  │     │  │  │  └─ dailydozen.ts           # Daily Dozen identify() + parse()
 │  │     │  │  └─ games.routes.ts            # GET /api/games catalog endpoint
 │  │     │  ├─ members/
 │  │     │  │  ├─ members.repo.ts            # SQL for Google-linked member accounts
