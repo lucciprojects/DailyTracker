@@ -7,7 +7,7 @@ const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 export const supabaseConfigured = Boolean(url && key);
 
-export const supabase = createClient(url ?? "https://missing.supabase.co", key ?? "missing-key", {
+export const supabase = createClient(url || "https://missing.supabase.co", key || "missing-key", {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
