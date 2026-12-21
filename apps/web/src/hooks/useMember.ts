@@ -1,15 +1,25 @@
-// Keeps the browser member token in localStorage and React state.
+// Loads the logged-in member from the session.
 
-import { useState } from "react";
-import { getToken, saveToken } from "../api/client";
+import { useEffect, useState } from "react";
+import type { Member } from "@dailytracker/shared";
+import { api } from "../api/client";
 
 export function useMember() {
-  const [token, setTokenState] = useState(getToken);
+  const [member, setMember] = useState<Member | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const setToken = (value: string): void => {
-    saveToken(value);
-    setTokenState(value);
+  useEffect(() => {
+    api
+      .me()
+      .then((data) => setMember(data.member))
+      .catch(() => setMember(null))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const logout = async (): Promise<void> => {
+    await api.logout().catch(() => {});
+    setMember(null);
   };
 
-  return { token, setToken };
+  return { member, loading, logout };
 }

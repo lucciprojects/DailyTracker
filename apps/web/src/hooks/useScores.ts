@@ -4,12 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import type { ScoreEntry } from "@dailytracker/shared";
 import { api } from "../api/client";
 
-export function useScores(hex: string | undefined, token: string) {
+export function useScores(hex: string | undefined) {
   const [scores, setScores] = useState<ScoreEntry[]>([]);
   const [error, setError] = useState("");
 
   const load = useCallback(async (): Promise<void> => {
-    if (!hex || !token) return;
+    if (!hex) return;
     try {
       const data = await api.getGroupScores(hex, { period: "all" });
       setScores(data.scores);
@@ -17,7 +17,7 @@ export function useScores(hex: string | undefined, token: string) {
     } catch (err) {
       setError((err as Error).message);
     }
-  }, [hex, token]);
+  }, [hex]);
 
   useEffect(() => {
     void load();
@@ -35,5 +35,5 @@ export function useScores(hex: string | undefined, token: string) {
     }
   };
 
-  return { scores, error, submit };
+  return { scores, error, submit, reload: load };
 }

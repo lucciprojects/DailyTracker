@@ -1,4 +1,4 @@
-// Loads the root .env file and exposes the few settings the server needs.
+// Loads the root .env file and exposes the settings the server needs.
 
 import { config } from "dotenv";
 import { dirname, resolve } from "node:path";
@@ -20,4 +20,13 @@ export const env = {
     user: pick("DB_USER", "dailytracker"),
     password: pick("DB_PASSWORD", "dailytracker"),
   },
+  google: {
+    clientId: pick("GOOGLE_CLIENT_ID", ""),
+    clientSecret: pick("GOOGLE_CLIENT_SECRET", ""),
+    callbackUrl: pick(
+      "GOOGLE_CALLBACK_URL",
+      "http://localhost:3000/api/auth/google/callback",
+    ),
+  },
+  sessionSecret: pick("SESSION_SECRET", "dev-session-secret-change-me"),
 };

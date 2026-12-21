@@ -36,6 +36,11 @@ DailyTracker/
 │  │     │  ├─ migrate.ts                    # Applies migrations/*.sql in order
 │  │     │  └─ migrations/001_initial.sql    # Initial tables and indexes
 │  │     ├─ modules/
+│  │     │  ├─ auth/
+│  │     │  │  ├─ auth.routes.ts             # Google OAuth start/callback, me, logout
+│  │     │  │  ├─ auth.controller.ts         # HTTP layer for auth
+│  │     │  │  ├─ auth.service.ts            # Google OAuth flow + session cookie helpers
+│  │     │  │  └─ auth.repo.ts               # SQL for sessions
 │  │     │  ├─ games/
 │  │     │  │  ├─ types.ts                   # Parser/detection/result types
 │  │     │  │  ├─ catalog.ts                 # Built-in game catalog and metadata
@@ -45,8 +50,8 @@ DailyTracker/
 │  │     │  │  │  └─ connections.ts          # Connections identify() + parse()
 │  │     │  │  └─ games.routes.ts            # GET /api/games catalog endpoint
 │  │     │  ├─ members/
-│  │     │  │  ├─ members.repo.ts            # SQL for global member identity
-│  │     │  │  └─ members.service.ts         # Resolve/create member by browser token
+│  │     │  │  ├─ members.repo.ts            # SQL for Google-linked member accounts
+│  │     │  │  └─ members.service.ts         # Member lookups + Google upsert
 │  │     │  ├─ groups/
 │  │     │  │  ├─ groups.routes.ts           # Group create/join/detail/config routes
 │  │     │  │  ├─ groups.controller.ts       # HTTP layer for groups
@@ -71,7 +76,7 @@ DailyTracker/
 │  │     ├─ middleware/
 │  │     │  ├─ error.ts                      # Central error -> HTTP response mapping
 │  │     │  ├─ validate.ts                   # Zod request-validation middleware
-│  │     │  └─ member.ts                     # Token resolution + membership/owner guards
+│  │     │  └─ member.ts                     # Session auth + membership/owner guards
 │  │     └─ types/express.d.ts               # Express Request augmentation for req.member
 │  │  └─ tests/
 │  │     ├─ parsers/wordle.test.ts          # Wordle detection/parse tests
@@ -130,7 +135,8 @@ DailyTracker/
 
 ## Data model and invariants (settled decisions)
 
-- `members` — global identity: `id`, `client_token UNIQUE`, `display_name` (self-given default name), `created_at`. No `group_id`.
+- `members` — Google account: `id`, `google_sub UNIQUE`, `email UNIQUE`, `display_name`, `avatar_url NULL`, `created_at`.
+- `sessions` — login session: `id` (random token), `member_id FK -> members`, `created_at`, `expires_at`. Session id is stored in an `httpOnly` cookie.
 - `groups` — `id`, `hex_code UNIQUE`, `name`, `owner_member_id FK -> members(id)`, `created_at`. The owner is a FK on the group, **not** a role column on the membership.
 - `group_members` — join table: `PK(group_id, member_id)`, `nickname NULL` (per-group override), `joined_at`, `left_at NULL` (soft removal). One member can join many groups; one person can own one group and be a plain member of another.
 - **Owner invariant:** the group's `owner_member_id` must also have an active (`left_at IS NULL`) `group_members` row. Enforce in the create-group transaction. An owner cannot be removed from their own group until ownership is transferred.
@@ -150,7 +156,7 @@ Key indexes to preserve:
 
 - Upload once → the score appears in **every group** the member is in via the `group_members` join; no row copying. Joining a new group backfills the member's existing history automatically.
 - Each group's `group_games` only controls **display/rankings**; it does not restrict storage of a member's scores.
-- No login: one `memberToken` in `localStorage` identifies the browser; nickname is resolved as `COALESCE(group_members.nickname, members.display_name)`.
+- Auth: Google OAuth login; server session cookie identifies the member. Nickname is resolved as `COALESCE(group_members.nickname, members.display_name)`.
 - Paste handling: `identify()` selects a game (with ambiguity/override), `parse()` must succeed or the upload is rejected with `422 UNPARSEABLE_PASTE`. Store the **exact** paste verbatim; normalize only a copy used for matching.
 - Stats: daily view is the raw `score_value` for a date; weekly/all-time use `AVG(score_value)`. Ranking direction comes from the catalog flag `lowerIsBetter`.
 
@@ -158,12 +164,17 @@ Key indexes to preserve:
 
 Implemented:
 
+- `GET /api/auth/google/start` — begin Google OAuth.
+- `GET /api/auth/google/callback` — OAuth callback; creates session.
+- `GET /api/auth/me` — current logged-in member.
+- `POST /api/auth/logout` — clear session.
 - `GET /api/games` — built-in catalog.
 - `POST /api/scores/preview` — detect candidates from a paste without saving.
 - `POST /api/scores` — upsert a score (`gameSlug` optional when detected).
 - `GET /api/members/me/scores` — personal history across all groups.
 - `POST /api/groups` — create group + owner membership.
 - `POST /api/groups/join` — join by hex code.
+- `GET /api/groups/mine` — groups the logged-in member belongs to.
 - `GET /api/groups/:hex` — group detail, active games, members, viewer role.
 - `PUT /api/groups/:hex/games` — owner only; enabled games/order.
 - `GET /api/groups/:hex/scores` — group timeline (day/week/all filtering).

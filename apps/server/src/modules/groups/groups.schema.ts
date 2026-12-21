@@ -4,14 +4,10 @@ import { z } from "zod";
 
 export const createGroupSchema = z.object({
   name: z.string().min(1).max(120),
-  displayName: z.string().min(1).max(80),
-  clientToken: z.string().min(1).max(64).optional(),
 });
 
 export const joinGroupSchema = z.object({
   hexCode: z.string().length(8),
-  displayName: z.string().min(1).max(80),
-  clientToken: z.string().min(1).max(64).optional(),
 });
 
 export const setGamesSchema = z.object({

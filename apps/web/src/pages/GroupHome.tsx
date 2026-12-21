@@ -1,60 +1,99 @@
-// Group page: members, paste, timeline, leaderboard and chat.
+// Group page: game cards, period filter, leaderboard, scores and chat.
 
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import type { Period } from "@dailytracker/shared";
 import { ChatPanel } from "../components/ChatPanel";
 import { DayTimeline } from "../components/DayTimeline";
 import { Leaderboard } from "../components/Leaderboard";
-import { PasteForm } from "../components/PasteForm";
 import { useGroup } from "../hooks/useGroup";
 import { useScores } from "../hooks/useScores";
 
-type Props = {
-  hex: string;
-  token: string;
+const localDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const todayStr = () => localDate(new Date());
+const daysAgoStr = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return localDate(d);
 };
 
-export function GroupHome({ hex, token }: Props) {
-  const { group, error: groupError } = useGroup(hex, token);
-  const { scores, error: scoresError, submit } = useScores(hex, token);
+export function GroupHome() {
+  const { hex = "" } = useParams();
+  const { group, error: groupError } = useGroup(hex);
+  const { scores, error: scoresError } = useScores(hex);
+  const [game, setGame] = useState("");
+  const [period, setPeriod] = useState<Period>("day");
+
+  useEffect(() => {
+    if (!game && group?.games[0]) setGame(group.games[0].slug);
+  }, [game, group]);
 
   if (groupError) {
-    return (
-      <main>
-        <p className="error">{groupError}</p>
-        <Link to="/">Back home</Link>
-      </main>
-    );
+    return <main className="page"><p className="error">{groupError}</p><Link to="/groups">Back</Link></main>;
   }
-  if (!group) return <main><p>Loading…</p></main>;
+  if (!group) return <main className="page"><p className="muted">Loading…</p></main>;
+
+  const filtered = scores.filter((s) => {
+    if (game && s.gameSlug !== game) return false;
+    if (period === "day") return s.playDate === todayStr();
+    if (period === "week") return s.playDate >= daysAgoStr(6);
+    return true;
+  });
 
   return (
-    <main>
-      <h1>{group.group.name}</h1>
-      <p>
-        Code: <strong>{group.group.hexCode}</strong>
-        {group.isOwner ? " (you own this group)" : ""}
-      </p>
+    <main className="page">
+      <div className="topbar">
+        <Link to="/groups">‹ Groups</Link>
+        <div className="brand">{group.group.name}</div>
+        {group.isOwner ? <Link to={`/g/${hex}/settings`}>Settings</Link> : <span />}
+      </div>
 
-      <h2>Members</h2>
-      <ul>
-        {group.members.map((member) => (
-          <li key={member.memberId}>
-            {member.displayName}
-            {member.isOwner ? " (owner)" : ""}
-          </li>
-        ))}
-      </ul>
-      {group.isOwner && <p><Link to={`/g/${hex}/settings`}>Group settings</Link></p>}
+      <div className="card">
+        <div className="muted">Group code</div>
+        <div style={{ fontSize: "1.4rem", fontWeight: 700, letterSpacing: "0.08em" }}>{group.group.hexCode}</div>
+        <div className="muted" style={{ marginTop: ".5rem" }}>
+          {group.members.map((m) => m.displayName).join(", ")}
+        </div>
+      </div>
 
-      <PasteForm onSubmit={submit} />
+      <div className="stack">
+        <div className="game-cards">
+          {group.games.length ? group.games.map((g) => (
+            <button
+              key={g.slug}
+              type="button"
+              className={`game-card ${game === g.slug ? "active" : ""}`}
+              onClick={() => setGame(g.slug)}
+            >
+              <div className="game-name">{g.name}</div>
+              <div className="game-sub">{g.scoreLabel}</div>
+            </button>
+          )) : <p className="muted">No games enabled yet. {group.isOwner ? "Open settings to enable games." : ""}</p>}
+        </div>
+
+        <div className="period-row">
+          {([
+            ["day", "Today"],
+            ["week", "Week"],
+            ["all", "All time"],
+          ] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className={`period-btn ${period === value ? "active" : ""}`}
+              onClick={() => setPeriod(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {scoresError && <p className="error">{scoresError}</p>}
-      <Leaderboard hex={hex} games={group.games} />
-      <DayTimeline scores={scores} members={group.members} games={group.games} />
-      <ChatPanel hex={hex} token={token} />
-
-      <p>
-        <Link to="/">Back home</Link>
-      </p>
+      <div className="card"><Leaderboard hex={hex} game={game} period={period} /></div>
+      <div className="card"><DayTimeline scores={filtered} members={group.members} games={group.games} game={game} /></div>
+      <div className="card"><ChatPanel hex={hex} /></div>
     </main>
   );
 }

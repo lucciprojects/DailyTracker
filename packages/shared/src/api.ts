@@ -1,28 +1,30 @@
 // Request and response DTOs for the API.
 
-import type { Group, GroupMember, Message, ScoreEntry } from "./entities";
+import type { Group, GroupMember, Member, Message, ScoreEntry } from "./entities";
 import type { DetectionCandidate, GameInfo, Period } from "./games";
+
+export type AuthMeResponse = {
+  member: Member | null;
+};
 
 export type CreateGroupRequest = {
   name: string;
-  displayName: string;
-  clientToken?: string;
 };
 
 export type CreateGroupResponse = {
   hexCode: string;
-  memberToken: string;
 };
 
 export type JoinGroupRequest = {
   hexCode: string;
-  displayName: string;
-  clientToken?: string;
 };
 
 export type JoinGroupResponse = {
   hexCode: string;
-  memberToken: string;
+};
+
+export type MyGroupsResponse = {
+  groups: Array<Group & { isOwner: boolean }>;
 };
 
 export type GroupResponse = {

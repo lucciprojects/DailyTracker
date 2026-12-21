@@ -1,9 +1,9 @@
-// Resolves the member token and guards group routes.
+// Session auth and group guards.
 
 import type { NextFunction, Request, Response } from "express";
 import * as groupsRepo from "../modules/groups/groups.repo.js";
 import * as membershipRepo from "../modules/groups/membership.repo.js";
-import { getByToken } from "../modules/members/members.service.js";
+import { memberFromRequest } from "../modules/auth/auth.service.js";
 import { AppError } from "./error.js";
 
 export async function loadMember(
@@ -12,18 +12,11 @@ export async function loadMember(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const token = req.header("x-member-token");
-    if (!token) {
-      next(new AppError(401, "MISSING_MEMBER_TOKEN", "Send an x-member-token header"));
-      return;
-    }
-
-    const member = await getByToken(token);
+    const member = await memberFromRequest(req);
     if (!member) {
-      next(new AppError(401, "UNKNOWN_MEMBER_TOKEN", "Unknown member token"));
+      next(new AppError(401, "NOT_LOGGED_IN", "Please log in"));
       return;
     }
-
     req.member = member;
     next();
   } catch (err) {

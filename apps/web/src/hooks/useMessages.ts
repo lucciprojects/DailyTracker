@@ -4,19 +4,19 @@ import { useCallback, useEffect, useState } from "react";
 import type { Message } from "@dailytracker/shared";
 import { api } from "../api/client";
 
-export function useMessages(hex: string | undefined, token: string) {
+export function useMessages(hex: string | undefined) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [error, setError] = useState("");
 
   const load = useCallback(async (): Promise<void> => {
-    if (!hex || !token) return;
+    if (!hex) return;
     try {
       setMessages((await api.getMessages(hex)).messages);
       setError("");
     } catch (err) {
       setError((err as Error).message);
     }
-  }, [hex, token]);
+  }, [hex]);
 
   useEffect(() => {
     void load();

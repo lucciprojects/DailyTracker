@@ -8,11 +8,9 @@ import { GamePicker } from "../components/GamePicker";
 import { MemberList } from "../components/MemberList";
 import { useGroup } from "../hooks/useGroup";
 
-type Props = { token: string };
-
-export function GroupSettings({ token }: Props) {
+export function GroupSettings() {
   const { hex = "" } = useParams();
-  const { group, error: groupError, reload } = useGroup(hex, token);
+  const { group, error: groupError, reload } = useGroup(hex);
   const [catalog, setCatalog] = useState<GameInfo[]>([]);
   const [enabled, setEnabled] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState("");
@@ -26,9 +24,9 @@ export function GroupSettings({ token }: Props) {
     if (group) setEnabled(new Set(group.games.map((game) => game.slug)));
   }, [group]);
 
-  if (groupError) return <main><p className="error">{groupError}</p></main>;
-  if (!group) return <main><p>Loading…</p></main>;
-  if (!group.isOwner) return <main><p className="error">Only the owner can change settings.</p><Link to={`/g/${hex}`}>Back</Link></main>;
+  if (groupError) return <main className="page"><p className="error">{groupError}</p></main>;
+  if (!group) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (!group.isOwner) return <main className="page"><p className="error">Only the owner can change settings.</p><Link to={`/g/${hex}`}>Back</Link></main>;
 
   const toggle = (slug: string): void => {
     const next = new Set(enabled);
@@ -51,15 +49,20 @@ export function GroupSettings({ token }: Props) {
   };
 
   return (
-    <main>
-      <h1>Group settings</h1>
-      <p>{group.group.name}</p>
-      <GamePicker catalog={catalog} enabled={enabled} onToggle={toggle} />
-      <button type="button" onClick={() => void save()}>Save games</button>
-      {message && <p>{message}</p>}
-      {error && <p className="error">{error}</p>}
-      <MemberList members={group.members} />
-      <p><Link to={`/g/${hex}`}>Back to group</Link></p>
+    <main className="page">
+      <div className="topbar">
+        <Link to={`/g/${hex}`}>‹ Back</Link>
+        <div className="brand">Settings</div>
+        <span />
+      </div>
+      <div className="card stack">
+        <p className="muted" style={{ margin: 0 }}>{group.group.name}</p>
+        <GamePicker catalog={catalog} enabled={enabled} onToggle={toggle} />
+        <button type="button" onClick={() => void save()}>Save games</button>
+        {message && <p className="success">{message}</p>}
+        {error && <p className="error">{error}</p>}
+      </div>
+      <div className="card"><MemberList members={group.members} /></div>
     </main>
   );
 }

@@ -1,22 +1,25 @@
 // Loads group detail, active games, members and viewer role.
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { GroupResponse } from "@dailytracker/shared";
 import { api } from "../api/client";
 
-export function useGroup(hex: string | undefined, token: string) {
+export function useGroup(hex: string | undefined) {
   const [group, setGroup] = useState<GroupResponse | null>(null);
   const [error, setError] = useState("");
 
-  const load = (): void => {
-    if (!hex || !token) return;
+  const load = useCallback((): void => {
+    if (!hex) return;
     api
       .getGroup(hex)
-      .then(setGroup)
+      .then((data) => {
+        setGroup(data);
+        setError("");
+      })
       .catch((err: Error) => setError(err.message));
-  };
+  }, [hex]);
 
-  useEffect(load, [hex, token]);
+  useEffect(load, [load]);
 
   return { group, error, reload: load };
 }

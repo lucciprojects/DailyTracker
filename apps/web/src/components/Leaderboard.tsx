@@ -1,23 +1,18 @@
-// Day/week/all-time rankings for a selected game.
+// Rankings for the selected game and period.
 
 import { useEffect, useState } from "react";
-import type { GameInfo, LeaderboardRow, Period } from "@dailytracker/shared";
+import type { LeaderboardRow, Period } from "@dailytracker/shared";
 import { api } from "../api/client";
 
 type Props = {
   hex: string;
-  games: GameInfo[];
+  game: string;
+  period: Period;
 };
 
-export function Leaderboard({ hex, games }: Props) {
-  const [game, setGame] = useState(games[0]?.slug ?? "");
-  const [period, setPeriod] = useState<Period>("all");
+export function Leaderboard({ hex, game, period }: Props) {
   const [rows, setRows] = useState<LeaderboardRow[]>([]);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (!game && games[0]) setGame(games[0].slug);
-  }, [game, games]);
 
   useEffect(() => {
     if (!game) return;
@@ -30,42 +25,26 @@ export function Leaderboard({ hex, games }: Props) {
       .catch((err: Error) => setError(err.message));
   }, [hex, game, period]);
 
-  if (!games.length) return <p>Enable a game in settings to see rankings.</p>;
+  if (!game) return <p className="muted">Pick a game.</p>;
 
   return (
-    <section>
-      <h2>Leaderboard</h2>
-      <div className="actions">
-        <label>
-          Game
-          <select value={game} onChange={(e) => setGame(e.target.value)}>
-            {games.map((item) => (
-              <option key={item.slug} value={item.slug}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Period
-          <select value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
-            <option value="day">Today</option>
-            <option value="week">Week</option>
-            <option value="all">All time</option>
-          </select>
-        </label>
-      </div>
+    <section className="stack">
+      <h2 className="section-title">Leaderboard</h2>
       {error && <p className="error">{error}</p>}
       {!rows.length ? (
-        <p>No scores for this view yet.</p>
+        <p className="muted">No scores for this view yet.</p>
       ) : (
-        <ol>
-          {rows.map((row) => (
-            <li key={row.memberId}>
-              {row.displayName}: {row.score.toFixed(2)} ({row.entries})
-            </li>
+        <div className="stack" style={{ gap: ".5rem" }}>
+          {rows.map((row, i) => (
+            <div key={row.memberId} className="row between">
+              <div>
+                <strong>{i + 1}. {row.displayName}</strong>
+                <div className="muted" style={{ fontSize: ".85rem" }}>{row.entries} {row.entries === 1 ? "entry" : "entries"}</div>
+              </div>
+              <div style={{ fontWeight: 700 }}>{Number(row.score.toFixed(2))}</div>
+            </div>
           ))}
-        </ol>
+        </div>
       )}
     </section>
   );

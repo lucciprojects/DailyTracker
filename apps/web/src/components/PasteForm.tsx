@@ -10,9 +10,10 @@ type Props = {
 
 export function PasteForm({ onSubmit }: Props) {
   const [rawPaste, setRawPaste] = useState("");
-  const [playDate, setPlayDate] = useState(() =>
-    new Date().toISOString().slice(0, 10),
-  );
+  const todayStr = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
   const [candidates, setCandidates] = useState<DetectionCandidate[] | null>(null);
   const [error, setError] = useState("");
 
@@ -28,7 +29,7 @@ export function PasteForm({ onSubmit }: Props) {
 
   const submit = async (event: FormEvent): Promise<void> => {
     event.preventDefault();
-    if (await onSubmit(rawPaste, playDate)) {
+    if (await onSubmit(rawPaste, todayStr())) {
       setRawPaste("");
       setCandidates(null);
     }
@@ -47,15 +48,7 @@ export function PasteForm({ onSubmit }: Props) {
             required
           />
         </label>
-        <label>
-          Date
-          <input
-            type="date"
-            value={playDate}
-            onChange={(event) => setPlayDate(event.target.value)}
-            required
-          />
-        </label>
+        <p className="muted" style={{ margin: 0 }}>Saving for today.</p>
         <div className="actions">
           <button type="button" onClick={() => void check()}>
             Check

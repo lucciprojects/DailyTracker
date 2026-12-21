@@ -12,13 +12,13 @@ import type {
   JoinGroupResponse,
   LeaderboardQuery,
   LeaderboardResponse,
+  MyGroupsResponse,
   ScoresResponse,
   SetGamesRequest,
 } from "@dailytracker/shared";
 import { pool } from "../../db/pool.js";
 import { AppError } from "../../middleware/error.js";
 import { findGame } from "../games/catalog.js";
-import * as membersService from "../members/members.service.js";
 import * as groupGamesRepo from "./group-games.repo.js";
 import * as groupScoresRepo from "./group-scores.repo.js";
 import * as groupsRepo from "./groups.repo.js";
@@ -31,23 +31,21 @@ const dayString = (daysAgo: number): string => {
   return date.toISOString().slice(0, 10);
 };
 
-export async function create(input: CreateGroupRequest): Promise<CreateGroupResponse> {
-  const { member, clientToken } = await membersService.findOrCreate(
-    input.clientToken,
-    input.displayName,
-  );
+export async function create(
+  input: CreateGroupRequest,
+  memberId: number,
+): Promise<CreateGroupResponse> {
   const hexCode = newHex();
-
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
     const [result] = await conn.query<ResultSetHeader>(
       "INSERT INTO `groups` (hex_code, name, owner_member_id) VALUES (?, ?, ?)",
-      [hexCode, input.name, member.id],
+      [hexCode, input.name, memberId],
     );
     await conn.query(
-      "INSERT INTO group_members (group_id, member_id, nickname) VALUES (?, ?, ?)",
-      [result.insertId, member.id, input.displayName],
+      "INSERT INTO group_members (group_id, member_id) VALUES (?, ?)",
+      [result.insertId, memberId],
     );
     await conn.commit();
   } catch (err) {
@@ -56,20 +54,21 @@ export async function create(input: CreateGroupRequest): Promise<CreateGroupResp
   } finally {
     conn.release();
   }
-
-  return { hexCode, memberToken: clientToken };
+  return { hexCode };
 }
 
-export async function join(input: JoinGroupRequest): Promise<JoinGroupResponse> {
-  const { member, clientToken } = await membersService.findOrCreate(
-    input.clientToken,
-    input.displayName,
-  );
+export async function join(
+  input: JoinGroupRequest,
+  memberId: number,
+): Promise<JoinGroupResponse> {
   const group = await groupsRepo.findByHex(input.hexCode);
   if (!group) throw new AppError(404, "GROUP_NOT_FOUND", "No group has that code");
+  await membershipRepo.add(group.id, memberId);
+  return { hexCode: group.hexCode };
+}
 
-  await membershipRepo.add(group.id, member.id, input.displayName);
-  return { hexCode: group.hexCode, memberToken: clientToken };
+export async function mine(memberId: number): Promise<MyGroupsResponse> {
+  return { groups: await groupsRepo.listForMember(memberId) };
 }
 
 export async function getDetail(hexCode: string, memberId: number): Promise<GroupResponse> {

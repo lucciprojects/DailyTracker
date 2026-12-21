@@ -20,7 +20,9 @@ export async function create(
   next: NextFunction,
 ): Promise<void> {
   try {
-    res.status(201).json(await service.create(req.body as CreateGroupRequest));
+    res
+      .status(201)
+      .json(await service.create(req.body as CreateGroupRequest, req.member!.id));
   } catch (err) {
     next(err);
   }
@@ -32,7 +34,19 @@ export async function join(
   next: NextFunction,
 ): Promise<void> {
   try {
-    res.json(await service.join(req.body as JoinGroupRequest));
+    res.json(await service.join(req.body as JoinGroupRequest, req.member!.id));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function mine(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    res.json(await service.mine(req.member!.id));
   } catch (err) {
     next(err);
   }

@@ -119,9 +119,24 @@ Open `.env` and adjust values if needed. The DB defaults work with either the bu
 | `DB_USER` | App DB user | `dailytracker` |
 | `DB_PASSWORD` | App DB password | `dailytracker` |
 | `MYSQL_ROOT_PASSWORD` | Root password for the local Docker container | `rootpassword` |
+| `GOOGLE_CLIENT_ID` | Google OAuth web client ID | (set this) |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth web client secret | (set this) |
+| `GOOGLE_CALLBACK_URL` | OAuth callback URL | `http://localhost:3000/api/auth/google/callback` |
+| `SESSION_SECRET` | Random secret for session cookie security | `dev-session-secret-change-me` |
 | `VITE_API_BASE_URL` | API base URL the web app calls | `http://localhost:3000/api` |
 
 `.env` is gitignored — never commit real credentials.
+
+### Google OAuth setup (required for login)
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create/select a project.
+2. Configure the OAuth consent screen (External is fine for local dev; add your Google account as a test user).
+3. Create credentials: **OAuth client ID** -> **Web application**.
+4. Add authorized redirect URI: `http://localhost:3000/api/auth/google/callback`
+5. Copy the client ID and secret into `.env` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`).
+6. Set a random `SESSION_SECRET` in `.env`.
+
+If login fails, confirm the callback URL in Google exactly matches `GOOGLE_CALLBACK_URL`.
 
 ---
 
@@ -180,6 +195,13 @@ If MySQL is installed another way, start it and run the same `CREATE DATABASE` /
 ```bash
 npm run db:migrate     # applies db/migrations/*.sql in order
 npm run dev            # starts API (tsx watch) and web (vite) together
+```
+
+If you already had the old token-auth schema, reset the local DB first (fresh reset):
+
+```bash
+mysql -u root -pdailytracker -e "DROP DATABASE IF EXISTS dailytracker; CREATE DATABASE dailytracker; GRANT ALL PRIVILEGES ON dailytracker.* TO 'dailytracker'@'localhost';"
+npm run db:migrate
 ```
 
 Open:

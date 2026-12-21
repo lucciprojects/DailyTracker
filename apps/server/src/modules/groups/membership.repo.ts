@@ -18,16 +18,12 @@ export async function isActive(groupId: number, memberId: number): Promise<boole
   return rows.length > 0;
 }
 
-export async function add(
-  groupId: number,
-  memberId: number,
-  nickname: string,
-): Promise<void> {
+export async function add(groupId: number, memberId: number): Promise<void> {
   await pool.query<ResultSetHeader>(
-    `INSERT INTO group_members (group_id, member_id, nickname)
-     VALUES (?, ?, ?)
-     ON DUPLICATE KEY UPDATE left_at = NULL, nickname = VALUES(nickname)`,
-    [groupId, memberId, nickname],
+    `INSERT INTO group_members (group_id, member_id)
+     VALUES (?, ?)
+     ON DUPLICATE KEY UPDATE left_at = NULL`,
+    [groupId, memberId],
   );
 }
 

@@ -1,40 +1,57 @@
-// Router and top-level layout.
+// App router, auth gate, and tabbed shell.
 
-import {
-  BrowserRouter,
-  Navigate,
-  Route,
-  Routes,
-  useParams,
-} from "react-router-dom";
+import type { ReactNode } from "react";
+import { HashRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useMember } from "./hooks/useMember";
-import { CreateGroup } from "./pages/CreateGroup";
 import { GroupHome } from "./pages/GroupHome";
 import { GroupSettings } from "./pages/GroupSettings";
-import { JoinGroup } from "./pages/JoinGroup";
+import { GroupsList } from "./pages/GroupsList";
+import { Login } from "./pages/Login";
+import { MyScores } from "./pages/MyScores";
+import { Upload } from "./pages/Upload";
 
-function GroupRoute({ token }: { token: string }) {
-  const { hex } = useParams();
-  if (!hex) return <Navigate to="/" />;
-  return <GroupHome hex={hex.toUpperCase()} token={token} />;
-}
-
-function SettingsRoute({ token }: { token: string }) {
-  return <GroupSettings token={token} />;
+function Shell({ children, onLogout }: { children: ReactNode; onLogout: () => void }) {
+  const loc = useLocation();
+  const tab = loc.pathname.startsWith("/upload") ? "upload" : "groups";
+  return (
+    <main className="page">
+      <div className="topbar">
+        <div className="brand">DailyTracker</div>
+        <button className="secondary" type="button" onClick={onLogout}>Log out</button>
+      </div>
+      <div className="tabs">
+        <Link className={`tab ${tab === "groups" ? "active" : ""}`} to="/groups">Groups</Link>
+        <Link className={`tab ${tab === "upload" ? "active" : ""}`} to="/upload">Upload</Link>
+      </div>
+      {children}
+    </main>
+  );
 }
 
 export default function App() {
-  const { token, setToken } = useMember();
+  const { member, loading, logout } = useMember();
+
+  if (loading) return <main className="page"><p className="muted">Loading…</p></main>;
 
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
-        <Route path="/" element={<CreateGroup token={token} setToken={setToken} />} />
-        <Route path="/join" element={<JoinGroup token={token} setToken={setToken} />} />
-        <Route path="/g/:hex" element={<GroupRoute token={token} />} />
-        <Route path="/g/:hex/settings" element={<SettingsRoute token={token} />} />
-        <Route path="*" element={<Navigate to="/" />} />
+        {!member ? (
+          <>
+            <Route path="/login" element={<Login />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
+          </>
+        ) : (
+          <>
+            <Route path="/groups" element={<Shell onLogout={() => void logout()}><GroupsList /></Shell>} />
+            <Route path="/upload" element={<Shell onLogout={() => void logout()}><Upload /></Shell>} />
+            <Route path="/me" element={<MyScores />} />
+            <Route path="/g/:hex" element={<GroupHome />} />
+            <Route path="/g/:hex/settings" element={<GroupSettings />} />
+            <Route path="*" element={<Navigate to="/groups" replace />} />
+          </>
+        )}
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }

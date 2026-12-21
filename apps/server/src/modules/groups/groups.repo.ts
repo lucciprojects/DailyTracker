@@ -25,3 +25,20 @@ export async function findByHex(hexCode: string): Promise<Group | undefined> {
   );
   return rows[0] ? toGroup(rows[0]) : undefined;
 }
+
+export async function listForMember(
+  memberId: number,
+): Promise<Array<Group & { isOwner: boolean }>> {
+  const [rows] = await pool.query<GroupRow[]>(
+    `SELECT g.id, g.hex_code, g.name, g.owner_member_id
+     FROM \`groups\` g
+     JOIN group_members gm ON gm.group_id = g.id
+     WHERE gm.member_id = ? AND gm.left_at IS NULL
+     ORDER BY g.name`,
+    [memberId],
+  );
+  return rows.map((row) => ({
+    ...toGroup(row),
+    isOwner: row.owner_member_id === memberId,
+  }));
+}

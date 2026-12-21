@@ -1,12 +1,26 @@
--- Initial schema: global members, groups, memberships, group game config, member-owned scores and group chat.
+-- Initial schema: Google accounts, sessions, groups, memberships, member-owned scores and group chat.
 
 CREATE TABLE IF NOT EXISTS members (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  client_token VARCHAR(64) NOT NULL,
+  google_sub VARCHAR(64) NOT NULL,
+  email VARCHAR(255) NOT NULL,
   display_name VARCHAR(80) NOT NULL,
+  avatar_url TEXT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_members_token (client_token)
+  UNIQUE KEY uq_members_google_sub (google_sub),
+  UNIQUE KEY uq_members_email (email)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id CHAR(64) NOT NULL,
+  member_id BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at TIMESTAMP NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_sessions_member (member_id),
+  KEY idx_sessions_expires (expires_at),
+  CONSTRAINT fk_sessions_member FOREIGN KEY (member_id) REFERENCES members (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `groups` (

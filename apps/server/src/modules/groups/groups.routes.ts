@@ -1,4 +1,4 @@
-// Group routes. Detail requires a known member who belongs to the group.
+// Group routes. Auth required.
 
 import { Router } from "express";
 import { loadMember, requireMemberOfGroup, requireOwner } from "../../middleware/member.js";
@@ -12,8 +12,9 @@ import {
 
 export const groupsRoutes = Router();
 
-groupsRoutes.post("/", validateBody(createGroupSchema), controller.create);
-groupsRoutes.post("/join", validateBody(joinGroupSchema), controller.join);
+groupsRoutes.post("/", loadMember, validateBody(createGroupSchema), controller.create);
+groupsRoutes.post("/join", loadMember, validateBody(joinGroupSchema), controller.join);
+groupsRoutes.get("/mine", loadMember, controller.mine);
 groupsRoutes.get("/:hex", loadMember, requireMemberOfGroup, controller.detail);
 groupsRoutes.get("/:hex/scores", loadMember, requireMemberOfGroup, controller.scores);
 groupsRoutes.get(
