@@ -1,38 +1,35 @@
 // Fetches and sends group chat messages.
 
-import { useCallback, useEffect, useState } from "react";
-import type { Message } from "@dailytracker/shared";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 
 export function useMessages(hex: string | undefined) {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [error, setError] = useState("");
+  const qc = useQueryClient();
+  const query = useQuery({
+    queryKey: ["messages", hex],
+    queryFn: () => api.getMessages(hex!),
+    enabled: Boolean(hex),
+  });
 
-  const load = useCallback(async (): Promise<void> => {
-    if (!hex) return;
-    try {
-      setMessages((await api.getMessages(hex)).messages);
-      setError("");
-    } catch (err) {
-      setError((err as Error).message);
-    }
-  }, [hex]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const mutation = useMutation({
+    mutationFn: (body: string) => api.sendMessage(hex!, { body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["messages", hex] }),
+  });
 
   const send = async (body: string): Promise<boolean> => {
-    if (!hex) return false;
     try {
-      await api.sendMessage(hex, { body });
-      await load();
+      await mutation.mutateAsync(body);
       return true;
-    } catch (err) {
-      setError((err as Error).message);
+    } catch {
       return false;
     }
   };
 
-  return { messages, error, send, reload: load };
+  return {
+    messages: query.data?.messages ?? [],
+    error: (query.error instanceof Error ? query.error.message : "") || (mutation.error instanceof Error ? mutation.error.message : ""),
+    loading: query.isLoading,
+    send,
+    reload: () => query.refetch(),
+  };
 }

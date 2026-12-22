@@ -137,19 +137,20 @@ export const api = {
     const userId = await uid();
     const group = await getGroupRow(hex);
 
-    const { data: members, error: mErr } = await supabase
-      .from("group_members")
-      .select("member_id, nickname, left_at, profiles(display_name, avatar_url)")
-      .eq("group_id", group.id)
-      .is("left_at", null);
+    const [{ data: members, error: mErr }, { data: games, error: gErr }] = await Promise.all([
+      supabase
+        .from("group_members")
+        .select("member_id, nickname, left_at, profiles(display_name, avatar_url)")
+        .eq("group_id", group.id)
+        .is("left_at", null),
+      supabase
+        .from("group_games")
+        .select("game_slug, is_active, sort_order")
+        .eq("group_id", group.id)
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true }),
+    ]);
     if (mErr) throw err(mErr.message);
-
-    const { data: games, error: gErr } = await supabase
-      .from("group_games")
-      .select("game_slug, is_active, sort_order")
-      .eq("group_id", group.id)
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true });
     if (gErr) throw err(gErr.message);
 
     const memberRows = (members ?? []) as MemberRow[];
@@ -341,7 +342,6 @@ export const api = {
 
   setGroupGames: async (hex: string, body: SetGamesRequest): Promise<GamesResponse> => {
     const group = await getGroupRow(hex);
-    // upsert each game setting
     for (let i = 0; i < body.games.length; i++) {
       const g = body.games[i];
       const { error } = await supabase.from("group_games").upsert(
@@ -351,5 +351,43 @@ export const api = {
       if (error) throw err(error.message);
     }
     return api.getGames();
+  },
+
+  renameGroup: async (hex: string, name: string): Promise<void> => {
+    const group = await getGroupRow(hex);
+    const userId = await uid();
+    if (group.owner_member_id !== userId) throw err("Only the owner can rename the group");
+    const { error } = await supabase.from("groups").update({ name: name.trim() }).eq("id", group.id);
+    if (error) throw err(error.message);
+  },
+
+  transferOwner: async (hex: string, newOwnerId: string): Promise<void> => {
+    const { error } = await supabase.rpc("transfer_group_owner", { p_hex: hex.toUpperCase(), p_new_owner: newOwnerId });
+    if (error) throw err(error.message);
+  },
+
+  removeMember: async (hex: string, memberId: string): Promise<void> => {
+    const group = await getGroupRow(hex);
+    const userId = await uid();
+    if (group.owner_member_id !== userId) throw err("Only the owner can remove members");
+    if (memberId === group.owner_member_id) throw err("Owner cannot be removed");
+    const { error } = await supabase
+      .from("group_members")
+      .update({ left_at: new Date().toISOString() })
+      .eq("group_id", group.id)
+      .eq("member_id", memberId);
+    if (error) throw err(error.message);
+  },
+
+  leaveGroup: async (hex: string): Promise<void> => {
+    const group = await getGroupRow(hex);
+    const userId = await uid();
+    if (group.owner_member_id === userId) throw err("Owner must transfer ownership before leaving");
+    const { error } = await supabase
+      .from("group_members")
+      .update({ left_at: new Date().toISOString() })
+      .eq("group_id", group.id)
+      .eq("member_id", userId);
+    if (error) throw err(error.message);
   },
 };

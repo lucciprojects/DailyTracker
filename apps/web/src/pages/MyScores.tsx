@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import type { GameInfo, Period, ScoreEntry } from "@dailytracker/shared";
+import type { GameInfo, Period } from "@dailytracker/shared";
+import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
 import { ScoreCard } from "../components/ScoreCard";
 
@@ -43,25 +44,19 @@ function StatsBlock({ title, values, lowerIsBetter }: { title: string; values: n
 }
 
 export function MyScores() {
-  const [scores, setScores] = useState<ScoreEntry[]>([]);
-  const [games, setGames] = useState<GameInfo[]>([]);
+  const scoresQ = useQuery({ queryKey: ["myScores"], queryFn: () => api.getMyScores() });
+  const gamesQ = useQuery({ queryKey: ["games"], queryFn: () => api.getGames() });
   const [game, setGame] = useState("");
   const [period, setPeriod] = useState<Period>("day");
-  const [error, setError] = useState("");
 
-  useEffect(() => {
-    Promise.all([api.getMyScores(), api.getGames()])
-      .then(([s, g]) => {
-        setScores(s.scores);
-        setGames(g.games);
-      })
-      .catch((err: Error) => setError(err.message));
-  }, []);
+  const scores = scoresQ.data?.scores ?? [];
+  const games = gamesQ.data?.games ?? [];
+  const error = (scoresQ.error as Error | null)?.message || (gamesQ.error as Error | null)?.message || "";
+  const loading = scoresQ.isLoading || gamesQ.isLoading;
 
   const playedGames = useMemo(() => {
     const played = new Set(scores.map((s) => s.gameSlug));
     const known = games.filter((g) => played.has(g.slug));
-    // include any unknown played slugs
     for (const slug of played) {
       if (!known.find((g) => g.slug === slug)) known.push({ slug, name: slug, scoreLabel: "score", lowerIsBetter: true });
     }
@@ -91,7 +86,9 @@ export function MyScores() {
       </div>
       {error && <p className="error">{error}</p>}
 
-      {!playedGames.length ? (
+      {loading ? (
+        <div className="card"><p className="muted">Loading…</p></div>
+      ) : !playedGames.length ? (
         <div className="card"><p className="muted">No scores yet. Use the Upload tab.</p></div>
       ) : (
         <div className="stack">

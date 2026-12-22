@@ -1,39 +1,39 @@
-// Loads a group's full score history and handles uploads.
+// Loads a group's score history and handles uploads.
 
-import { useCallback, useEffect, useState } from "react";
-import type { ScoreEntry } from "@dailytracker/shared";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 
 export function useScores(hex: string | undefined) {
-  const [scores, setScores] = useState<ScoreEntry[]>([]);
-  const [error, setError] = useState("");
+  const qc = useQueryClient();
+  const query = useQuery({
+    queryKey: ["scores", hex],
+    queryFn: () => api.getGroupScores(hex!, { period: "all" }),
+    enabled: Boolean(hex),
+  });
 
-  const load = useCallback(async (): Promise<void> => {
-    if (!hex) return;
-    try {
-      const data = await api.getGroupScores(hex, { period: "all" });
-      setScores(data.scores);
-      setError("");
-    } catch (err) {
-      setError((err as Error).message);
-    }
-  }, [hex]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const mutation = useMutation({
+    mutationFn: (args: { rawPaste: string; playDate: string }) => api.uploadScore(args),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ["scores", hex] });
+      await qc.invalidateQueries({ queryKey: ["leaderboard", hex] });
+      await qc.invalidateQueries({ queryKey: ["myScores"] });
+    },
+  });
 
   const submit = async (rawPaste: string, playDate: string): Promise<boolean> => {
-    setError("");
     try {
-      await api.uploadScore({ rawPaste, playDate });
-      await load();
+      await mutation.mutateAsync({ rawPaste, playDate });
       return true;
-    } catch (err) {
-      setError((err as Error).message);
+    } catch {
       return false;
     }
   };
 
-  return { scores, error, submit, reload: load };
+  return {
+    scores: query.data?.scores ?? [],
+    error: (query.error instanceof Error ? query.error.message : "") || (mutation.error instanceof Error ? mutation.error.message : ""),
+    loading: query.isLoading,
+    submit,
+    reload: () => query.refetch(),
+  };
 }

@@ -1,7 +1,7 @@
 // Rankings for the selected game and period.
 
-import { useEffect, useState } from "react";
-import type { LeaderboardRow, Period } from "@dailytracker/shared";
+import { useQuery } from "@tanstack/react-query";
+import type { Period } from "@dailytracker/shared";
 import { api } from "../api/client";
 
 type Props = {
@@ -11,27 +11,22 @@ type Props = {
 };
 
 export function Leaderboard({ hex, game, period }: Props) {
-  const [rows, setRows] = useState<LeaderboardRow[]>([]);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (!game) return;
-    api
-      .getLeaderboard(hex, { game, period })
-      .then((data) => {
-        setRows(data.rows);
-        setError("");
-      })
-      .catch((err: Error) => setError(err.message));
-  }, [hex, game, period]);
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["leaderboard", hex, game, period],
+    queryFn: () => api.getLeaderboard(hex, { game, period }),
+    enabled: Boolean(hex && game),
+  });
 
   if (!game) return <p className="muted">Pick a game.</p>;
 
+  const rows = data?.rows ?? [];
   return (
     <section className="stack">
       <h2 className="section-title">Leaderboard</h2>
-      {error && <p className="error">{error}</p>}
-      {!rows.length ? (
+      {error && <p className="error">{(error as Error).message}</p>}
+      {isLoading ? (
+        <p className="muted">Loading…</p>
+      ) : !rows.length ? (
         <p className="muted">No scores for this view yet.</p>
       ) : (
         <div className="stack" style={{ gap: ".5rem" }}>

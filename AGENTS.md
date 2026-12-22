@@ -23,7 +23,8 @@ DailyTracker/
 │  └─ SETUP.md                               # Supabase/Google/GitHub Pages setup
 ├─ supabase/
 │  └─ migrations/
-│     └─ 001_init.sql                        # Postgres schema, RLS policies, RPC (create_group/join_group)
+│     ├─ 001_init.sql                        # Postgres schema, RLS policies, RPC (create_group/join_group)
+│     └─ 002_defaults_and_transfer.sql      # Default games on create + transfer_group_owner RPC
 ├─ apps/
 │  └─ web/                                   # Vite + React SPA (GitHub Pages)
 │     ├─ package.json                        # Web dependencies and scripts
@@ -107,8 +108,9 @@ Key behaviors:
 
 ## Supabase RPC / access
 
-- `create_group(p_name text)` — creates group + owner membership atomically; returns group.
+- `create_group(p_name text)` — creates group + owner membership atomically; seeds default games (`wordle`, `krillion`); returns group.
 - `join_group(p_hex text)` — joins/reactivates membership by group code; returns group.
+- `transfer_group_owner(p_hex text, p_new_owner uuid)` — owner-only ownership transfer to an active member.
 - RLS policies restrict reads/writes to own data or active group members; owners manage `group_games`.
 
 ## Agent conventions / do-not-break rules

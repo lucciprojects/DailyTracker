@@ -270,3 +270,21 @@ td, th { padding: 0.5rem 0; border-bottom: 1px solid var(--line); text-align: le
 }
 
 
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding: 0;
+  font-size: inherit;
+  cursor: pointer;
+}
+.link-btn:hover { color: var(--text); }
+.small-danger {
+  background: #3a1a1f;
+  color: #ffb3bf;
+  border: 1px solid #5a2730;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}

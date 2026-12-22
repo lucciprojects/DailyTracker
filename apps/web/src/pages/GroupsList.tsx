@@ -1,57 +1,48 @@
 // Groups tab: personal scores first, then groups, with compact create/join actions.
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import type { Group } from "@dailytracker/shared";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 
-type GroupItem = Group & { isOwner: boolean };
-
 export function GroupsList() {
-  const [groups, setGroups] = useState<GroupItem[]>([]);
+  const qc = useQueryClient();
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["myGroups"],
+    queryFn: () => api.myGroups(),
+  });
   const [name, setName] = useState("");
   const [hexCode, setHexCode] = useState("");
-  const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [mode, setMode] = useState<"none" | "create" | "join">("none");
 
-  const load = async (): Promise<void> => {
-    try {
-      setGroups((await api.myGroups()).groups);
-    } catch (err) {
-      setError((err as Error).message);
-    }
-  };
-
-  useEffect(() => {
-    void load();
-  }, []);
+  const groups = data?.groups ?? [];
 
   const create = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
-    setError("");
+    setActionError("");
     try {
       const result = await api.createGroup({ name });
       setName("");
       setMode("none");
-      await load();
-      // send them to the new group
+      await qc.invalidateQueries({ queryKey: ["myGroups"] });
       window.location.hash = `#/g/${result.hexCode}`;
     } catch (err) {
-      setError((err as Error).message);
+      setActionError((err as Error).message);
     }
   };
 
   const join = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
-    setError("");
+    setActionError("");
     try {
       const result = await api.joinGroup({ hexCode: hexCode.trim().toUpperCase() });
       setHexCode("");
       setMode("none");
-      await load();
+      await qc.invalidateQueries({ queryKey: ["myGroups"] });
       window.location.hash = `#/g/${result.hexCode}`;
     } catch (err) {
-      setError((err as Error).message);
+      setActionError((err as Error).message);
     }
   };
 
@@ -94,10 +85,12 @@ export function GroupsList() {
         </div>
       )}
 
-      {error && <p className="error">{error}</p>}
+      {(actionError || error) && <p className="error">{actionError || (error as Error).message}</p>}
 
       <div className="list">
-        {groups.length === 0 ? (
+        {isLoading ? (
+          <div className="card"><p className="muted" style={{ margin: 0 }}>Loading groups…</p></div>
+        ) : groups.length === 0 ? (
           <div className="card"><p className="muted" style={{ margin: 0 }}>No groups yet. Tap <strong>New</strong> or <strong>Join</strong>.</p></div>
         ) : (
           groups.map((group) => (

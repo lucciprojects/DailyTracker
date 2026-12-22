@@ -1,25 +1,22 @@
 // Loads group detail, active games, members and viewer role.
 
-import { useCallback, useEffect, useState } from "react";
-import type { GroupResponse } from "@dailytracker/shared";
+import { useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
 
 export function useGroup(hex: string | undefined) {
-  const [group, setGroup] = useState<GroupResponse | null>(null);
-  const [error, setError] = useState("");
+  const query = useQuery({
+    queryKey: ["group", hex],
+    queryFn: () => api.getGroup(hex!),
+    enabled: Boolean(hex),
+  });
+  const refetch = query.refetch;
+  const reload = useCallback(() => refetch(), [refetch]);
 
-  const load = useCallback((): void => {
-    if (!hex) return;
-    api
-      .getGroup(hex)
-      .then((data) => {
-        setGroup(data);
-        setError("");
-      })
-      .catch((err: Error) => setError(err.message));
-  }, [hex]);
-
-  useEffect(load, [load]);
-
-  return { group, error, reload: load };
+  return {
+    group: query.data ?? null,
+    error: query.error instanceof Error ? query.error.message : "",
+    loading: query.isLoading,
+    reload,
+  };
 }
