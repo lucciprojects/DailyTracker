@@ -16,14 +16,13 @@ function toMember(user: { id: string; email?: string; user_metadata?: Record<str
 }
 
 function cleanAuthUrl() {
-  const pending = sessionStorage.getItem("pendingPath");
-  if (pending) sessionStorage.removeItem("pendingPath");
-  // remove oauth params/hash tokens, keep app on HashRouter route
+  // Remove OAuth callback params. Do not touch pendingPath or route hash here:
+  // PendingRedirect owns invite-path navigation so HashRouter stays in sync.
   const url = new URL(window.location.href);
   url.searchParams.delete("code");
   url.searchParams.delete("state");
-  const nextHash = pending ? `#${pending}` : "#/groups";
-  window.history.replaceState({}, "", `${url.pathname}${url.search}${nextHash}`);
+  const hash = url.hash.includes("access_token=") ? "#/" : url.hash;
+  window.history.replaceState({}, "", `${url.pathname}${url.search}${hash}`);
 }
 
 export function useMember() {

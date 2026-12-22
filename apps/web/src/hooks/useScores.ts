@@ -3,12 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 
-export function useScores(hex: string | undefined) {
+export function useScores(hex: string | undefined, enabled = true) {
   const qc = useQueryClient();
   const query = useQuery({
     queryKey: ["scores", hex],
     queryFn: () => api.getGroupScores(hex!, { period: "all" }),
-    enabled: Boolean(hex),
+    enabled: Boolean(hex) && enabled,
   });
 
   const mutation = useMutation({

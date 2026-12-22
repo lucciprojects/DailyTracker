@@ -1,6 +1,6 @@
 // Group page: game cards, period filter, leaderboard, scores and chat.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type { Period } from "@dailytracker/shared";
 import { useQueryClient } from "@tanstack/react-query";
@@ -27,54 +27,63 @@ export function GroupHome() {
   const qc = useQueryClient();
   const { member } = useMember();
   const { group, error: groupError, loading, reload } = useGroup(hex);
-  const { scores, error: scoresError } = useScores(hex);
+  const { scores, error: scoresError } = useScores(hex, Boolean(group));
   const [game, setGame] = useState("");
   const [period, setPeriod] = useState<Period>("day");
   const [copied, setCopied] = useState(false);
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState("");
   const [actionError, setActionError] = useState("");
+  const autoJoinTried = useRef("");
+
+  const notMember = Boolean(groupError && (groupError.includes("Join this group first") || groupError.includes("NOT_A_MEMBER")));
 
   useEffect(() => {
     if (!game && group?.games[0]) setGame(group.games[0].slug);
   }, [game, group]);
 
-  useEffect(() => {
-    if (!groupError || joining || joinError) return;
-    const notMember = groupError.includes("Join this group first") || groupError.includes("NOT_A_MEMBER");
-    if (!notMember) return;
-    let cancelled = false;
-    (async () => {
-      setJoining(true);
-      setJoinError("");
-      try {
-        await api.joinGroup({ hexCode: hex.toUpperCase() });
-        if (cancelled) return;
-        await reload();
-        await qc.invalidateQueries({ queryKey: ["scores", hex] });
-        await qc.invalidateQueries({ queryKey: ["messages", hex] });
-        await qc.invalidateQueries({ queryKey: ["myGroups"] });
-      } catch (err) {
-        if (!cancelled) setJoinError((err as Error).message);
-      } finally {
-        if (!cancelled) setJoining(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [groupError, joining, joinError, hex, reload, qc]);
+  const join = async () => {
+    setJoining(true);
+    setJoinError("");
+    try {
+      await api.joinGroup({ hexCode: hex.toUpperCase() });
+      await reload();
+      await qc.invalidateQueries({ queryKey: ["scores", hex] });
+      await qc.invalidateQueries({ queryKey: ["messages", hex] });
+      await qc.invalidateQueries({ queryKey: ["myGroups"] });
+    } catch (err) {
+      setJoinError((err as Error).message);
+    } finally {
+      setJoining(false);
+    }
+  };
 
-  if (loading || joining) {
-    return <main className="page"><p className="muted">{joining ? "Joining group…" : "Loading…"}</p></main>;
-  }
-  if (groupError) {
-    if (joinError) return (
+  useEffect(() => {
+    if (!notMember || joining || joinError) return;
+    if (autoJoinTried.current === hex) return;
+    autoJoinTried.current = hex;
+    void join();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notMember, joining, joinError, hex]);
+
+  if (loading) return <main className="page"><p className="muted">Loading…</p></main>;
+  if (notMember) {
+    return (
       <main className="page">
-        <p className="error">{joinError}</p>
-        <div className="row"><button type="button" onClick={() => { setJoinError(""); void reload(); }}>Try again</button><Link to="/groups">Back</Link></div>
+        <div className="card stack">
+          <h1 style={{ margin: 0 }}>Join group</h1>
+          <p className="muted" style={{ margin: 0 }}>You were invited to group <strong>{hex.toUpperCase()}</strong>.</p>
+          {joinError && <p className="error">{joinError}</p>}
+          <div className="row">
+            <button type="button" onClick={() => void join()} disabled={joining}>{joining ? "Joining…" : "Join group"}</button>
+            <Link className="btn-pill" to="/groups">Back</Link>
+          </div>
+        </div>
+        <footer className="page-footer"><a href="#/privacy">Privacy Policy</a> · <a href="#/terms">Terms of Service</a></footer>
       </main>
     );
-    return <main className="page"><p className="error">{groupError}</p><Link to="/groups">Back</Link></main>;
   }
+  if (groupError) return <main className="page"><p className="error">{groupError}</p><Link to="/groups">Back</Link></main>;
   if (!group) return <main className="page"><p className="muted">Loading…</p></main>;
 
   const today = todayStr();

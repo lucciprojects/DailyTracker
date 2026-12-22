@@ -1,6 +1,6 @@
 // App router, auth gate, and tabbed shell.
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { HashRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useMember } from "./hooks/useMember";
 import { GroupHome } from "./pages/GroupHome";
@@ -34,7 +34,10 @@ function Shell({ children, onLogout }: { children: ReactNode; onLogout: () => vo
 function PendingRedirect() {
   const nav = useNavigate();
   const loc = useLocation();
+  const handled = useRef(false);
   useEffect(() => {
+    if (handled.current) return;
+    handled.current = true;
     const pending = sessionStorage.getItem("pendingPath");
     if (pending) {
       sessionStorage.removeItem("pendingPath");
