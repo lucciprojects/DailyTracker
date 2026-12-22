@@ -7,7 +7,7 @@
 
 ## Current state
 
-DailyTracker is a static React/Vite web app backed by Supabase (Postgres + Auth + RLS). There is no custom Express API server. Game parsing happens in `packages/shared` and runs in the browser.
+Battle (repo: DailyTracker) is a static React/Vite web app backed by Supabase (Postgres + Auth + RLS). There is no custom Express API server. Game parsing happens in `packages/shared` and runs in the browser.
 
 ## Repository tree
 
@@ -29,8 +29,13 @@ DailyTracker/
 │  └─ web/                                   # Vite + React SPA (GitHub Pages)
 │     ├─ package.json                        # Web dependencies and scripts
 │     ├─ tsconfig.json                       # Web TS config (DOM/JSX)
-│     ├─ vite.config.ts                      # Vite config (GH Pages base on build)
+│     ├─ vite.config.ts                      # Vite config (base '/')
 │     ├─ index.html                          # Vite entry HTML
+│     ├─ public/
+│     │  ├─ CNAME                            # Custom domain for GitHub Pages (battle.podu.dev)
+│     │  ├─ logo.svg                         # Battle logo (source)
+│     │  ├─ logo-512.png                     # Logo PNG for OAuth/app use
+│     │  └─ logo-120.png                     # Small logo PNG
 │     └─ src/
 │        ├─ main.tsx                         # React root render
 │        ├─ App.tsx                          # Router, auth gate, tabbed shell
@@ -43,7 +48,9 @@ DailyTracker/
 │        │  ├─ GroupHome.tsx                 # Group hero, game cards, Today/Week/All, scores, chat
 │        │  ├─ GroupSettings.tsx             # Owner-only game configuration
 │        │  ├─ Upload.tsx                    # Upload tab (paste once, saves for today)
-│        │  └─ MyScores.tsx                  # Personal stats/history by game and period
+│        │  ├─ MyScores.tsx                  # Personal stats/history by game and period
+│        │  ├─ Privacy.tsx                   # Privacy policy page
+│        │  └─ Terms.tsx                     # Terms of service page
 │        ├─ components/
 │        │  ├─ PasteForm.tsx                 # Paste input, detect preview, upload
 │        │  ├─ ScoreCard.tsx                 # One score's raw paste + parsed detail

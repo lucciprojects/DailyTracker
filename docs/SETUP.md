@@ -1,6 +1,6 @@
 # Setup
 
-DailyTracker runs as a static React app backed by Supabase (Postgres + Google Auth). No server to host.
+Battle runs as a static React app backed by Supabase (Postgres + Google Auth). No server to host.
 
 ## 1) Prerequisites
 
@@ -16,10 +16,10 @@ DailyTracker runs as a static React app backed by Supabase (Postgres + Google Au
    - If you already ran 001 before this update, also run `supabase/migrations/002_defaults_and_transfer.sql`.
 3. In **Authentication -> Providers -> Google**, enable Google and paste your Google Client ID/Secret.
 4. In **Authentication -> URL Configuration**, set:
-   - Site URL: `https://<your-github-user>.github.io/DailyTracker/` (or `http://localhost:5173` for local)
-   - Redirect URLs: add both local and GitHub Pages URLs, e.g.
+   - Site URL: `https://battle.podu.dev` (or `http://localhost:5173` for local)
+   - Redirect URLs: add local and production URLs, e.g.
      - `http://localhost:5173`
-     - `https://<your-github-user>.github.io/DailyTracker/`
+     - `https://battle.podu.dev`
 5. Copy **Project URL** and **anon public key** from Project Settings -> API.
 
 ## 3) Google OAuth (for Supabase)
@@ -41,17 +41,25 @@ npm run dev
 
 Open the local Vite URL.
 
-## 5) GitHub Pages deploy
+## 5) GitHub Pages + custom domain deploy
 
-This repo is set up as a Vite project page (`base: /DailyTracker/` on build).
+This repo builds with `base: /` and includes `apps/web/public/CNAME` for `battle.podu.dev`.
 
 Manual build:
 ```bash
 npm run build
 ```
-Deploy `apps/web/dist` to GitHub Pages (or use a GitHub Action).
 
-Make sure Supabase redirect URLs include your GitHub Pages URL.
+Deploy `apps/web/dist` to GitHub Pages (or use the included GitHub Action).
+
+In GitHub repo settings:
+- **Pages -> Custom domain:** `battle.podu.dev`
+- Enable **Enforce HTTPS** after DNS/cert is ready
+
+DNS (podu.dev):
+- CNAME `battle` -> `lucciprojects.github.io`
+
+Make sure Supabase redirect URLs include `https://battle.podu.dev`.
 
 ## 6) Notes
 

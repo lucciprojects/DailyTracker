@@ -1,10 +1,10 @@
-# DailyTracker
+# Battle
 
 Paste your daily game scores once, track your own stats, and compare with friends in groups.
 
 ## Stack
 
-- **Frontend:** React + Vite (static, GitHub Pages friendly)
+- **Frontend:** React + Vite (static, GitHub Pages + custom domain)
 - **Backend:** Supabase (Postgres + Auth + RLS)
 - **Shared:** TypeScript types + game parsers
 
@@ -20,4 +20,4 @@ npm install
 npm run dev
 ```
 
-See [docs/SETUP.md](docs/SETUP.md) for full setup (Supabase, Google OAuth, GitHub Pages).
+See [docs/SETUP.md](docs/SETUP.md) for full setup (Supabase, Google OAuth, GitHub Pages, custom domain).

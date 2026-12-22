@@ -8,6 +8,8 @@ import { GroupSettings } from "./pages/GroupSettings";
 import { GroupsList } from "./pages/GroupsList";
 import { Login } from "./pages/Login";
 import { MyScores } from "./pages/MyScores";
+import { Privacy } from "./pages/Privacy";
+import { Terms } from "./pages/Terms";
 import { Upload } from "./pages/Upload";
 
 function Shell({ children, onLogout }: { children: ReactNode; onLogout: () => void }) {
@@ -16,7 +18,7 @@ function Shell({ children, onLogout }: { children: ReactNode; onLogout: () => vo
   return (
     <main className="page">
       <div className="topbar">
-        <div className="brand">DailyTracker</div>
+        <div className="brand brand-mark"><img className="brand-logo" src={`${import.meta.env.BASE_URL}logo.svg`} alt="" /><span>Battle</span></div>
         <button className="secondary" type="button" onClick={onLogout}>Log out</button>
       </div>
       <div className="tabs">
@@ -24,6 +26,7 @@ function Shell({ children, onLogout }: { children: ReactNode; onLogout: () => vo
         <Link className={`tab ${tab === "upload" ? "active" : ""}`} to="/upload">Upload</Link>
       </div>
       {children}
+      <footer className="page-footer"><Link to="/privacy">Privacy Policy</Link> · <Link to="/terms">Terms of Service</Link></footer>
     </main>
   );
 }
@@ -70,6 +73,8 @@ export default function App() {
         {!member ? (
           <>
             <Route path="/login" element={<Login />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
             <Route path="*" element={<LoginGate />} />
           </>
         ) : (
@@ -79,6 +84,8 @@ export default function App() {
             <Route path="/me" element={<MyScores />} />
             <Route path="/g/:hex" element={<GroupHome />} />
             <Route path="/g/:hex/settings" element={<GroupSettings />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
             <Route path="/login" element={<PendingRedirect />} />
             <Route path="*" element={<PendingRedirect />} />
           </>

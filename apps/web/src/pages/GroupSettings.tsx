@@ -19,6 +19,7 @@ export function GroupSettings() {
   const [catalog, setCatalog] = useState<GameInfo[]>([]);
   const [enabled, setEnabled] = useState<Set<string>>(new Set());
   const [name, setName] = useState("");
+  const [editingName, setEditingName] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -56,15 +57,18 @@ export function GroupSettings() {
     }
   };
 
-  const saveName = async (): Promise<void> => {
+  const saveName = async (): Promise<boolean> => {
     setError(""); setMessage("");
     try {
       await api.renameGroup(hex, name);
       setMessage("Group name saved.");
+      setEditingName(false);
       await reload();
       await qc.invalidateQueries({ queryKey: ["myGroups"] });
+      return true;
     } catch (err) {
       setError((err as Error).message);
+      return false;
     }
   };
 
@@ -103,9 +107,21 @@ export function GroupSettings() {
       </div>
 
       <div className="card stack">
-        <h2 className="section-title">Group name</h2>
-        <label>Group name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></label>
-        <button type="button" onClick={() => void saveName()}>Save name</button>
+        <div className="row between">
+          <h2 className="section-title" style={{ margin: 0 }}>Group name</h2>
+          {!editingName && <button type="button" className="small-btn" onClick={() => setEditingName(true)}>Edit</button>}
+        </div>
+        {!editingName ? (
+          <div className="muted">{group.group.name}</div>
+        ) : (
+          <>
+            <label>Group name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></label>
+            <div className="row">
+              <button type="button" onClick={() => void saveName()}>Save name</button>
+              <button type="button" className="secondary" onClick={() => { setName(group.group.name); setEditingName(false); }}>Cancel</button>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="card stack">
@@ -125,6 +141,7 @@ export function GroupSettings() {
           onTransfer={(id) => void transferOwner(id)}
         />
       </div>
+      <footer className="page-footer"><a href="#/privacy">Privacy Policy</a> · <a href="#/terms">Terms of Service</a></footer>
     </main>
   );
 }

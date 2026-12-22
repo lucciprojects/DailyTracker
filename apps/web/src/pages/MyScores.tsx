@@ -80,7 +80,7 @@ export function MyScores() {
   return (
     <main className="page">
       <div className="topbar">
-        <Link to="/groups">‹ Groups</Link>
+        <Link className="btn-pill" to="/groups">‹ Groups</Link>
         <div className="brand">Your scores</div>
         <span />
       </div>
@@ -138,6 +138,9 @@ export function MyScores() {
           </div>
         </div>
       )}
+
+      <Link className="fab-upload" to="/upload" aria-label="Upload score">+ Upload</Link>
+      <footer className="page-footer"><a href="#/privacy">Privacy Policy</a> · <a href="#/terms">Terms of Service</a></footer>
     </main>
   );
 }

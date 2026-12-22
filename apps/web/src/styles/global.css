@@ -288,3 +288,58 @@ td, th { padding: 0.5rem 0; border-bottom: 1px solid var(--line); text-align: le
   border-radius: 999px;
   font-size: 0.85rem;
 }
+
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.btn-pill:hover { border-color: #3a4b62; color: var(--text); }
+.btn-pill-muted { color: var(--muted); }
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+  margin-top: 0.2rem;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.03);
+}
+.status-dot.done { background: #34c759; }
+.status-dot.todo { background: #ff5f6d; }
+
+.fab-upload {
+  position: fixed;
+  left: max(1.25rem, calc(50vw - 490px + 1.25rem));
+  bottom: 1.25rem;
+  background: var(--blue);
+  color: white;
+  padding: 0.9rem 1.15rem;
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+  z-index: 20;
+  text-decoration: none;
+}
+.fab-upload:hover { color: white; filter: brightness(1.05); }
+
+.brand-mark { display: inline-flex; align-items: center; gap: .6rem; }
+.brand-logo { width: 32px; height: 32px; border-radius: 9px; }
+.login-logo { width: 96px; height: 96px; border-radius: 24px; margin: 0 auto 1rem; display: block; }
+
+.page-footer {
+  margin-top: 1.5rem;
+  padding: 0.5rem 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.page-footer a { color: var(--muted); text-decoration: underline; }
