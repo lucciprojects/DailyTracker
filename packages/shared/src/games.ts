@@ -7,6 +7,7 @@ export type GameInfo = {
   name: string;
   scoreLabel: string;
   lowerIsBetter: boolean;
+  playUrl: string;
 };
 
 export type DetectionCandidate = {

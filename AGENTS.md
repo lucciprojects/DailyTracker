@@ -7,7 +7,7 @@
 
 ## Current state
 
-Battle (repo: DailyTracker) is a static React/Vite web app backed by Supabase (Postgres + Auth + RLS). There is no custom Express API server. Game parsing happens in `packages/shared` and runs in the browser.
+Battle (repo: DailyTracker) is a static React/Vite web app backed by Supabase (Postgres + Auth + RLS). There is no custom Express API server. Game parsing happens in `packages/shared` and runs in the browser. Home (`/home`) is the default landing: paste scores, play links, today's scores, and weekly/all-time averages.
 
 ## Repository tree
 
@@ -24,7 +24,8 @@ DailyTracker/
 ├─ supabase/
 │  └─ migrations/
 │     ├─ 001_init.sql                        # Postgres schema, RLS policies, RPC (create_group/join_group)
-│     └─ 002_defaults_and_transfer.sql      # Default games on create + transfer_group_owner RPC
+│     ├─ 002_defaults_and_transfer.sql      # Default games on create + transfer_group_owner RPC
+│     └─ 003_hidden_games.sql               # profiles.hidden_game_slugs for home-page game visibility
 ├─ apps/
 │  └─ web/                                   # Vite + React SPA (GitHub Pages)
 │     ├─ package.json                        # Web dependencies and scripts
@@ -44,11 +45,11 @@ DailyTracker/
 │        ├─ api/client.ts                    # Supabase-backed API layer (keeps UI calls simple)
 │        ├─ pages/
 │        │  ├─ Login.tsx                     # Google sign-in via Supabase OAuth
-│        │  ├─ GroupsList.tsx                # Your scores hero + groups + create/join
+│        │  ├─ Home.tsx                      # Default landing: averages, paste/upload, per-game cards
+│        │  ├─ GroupsList.tsx                # Your groups list + create/join
 │        │  ├─ GroupHome.tsx                 # Group hero, game cards, Today/Week/All, scores, chat
-│        │  ├─ GroupSettings.tsx             # Owner-only game configuration
-│        │  ├─ Upload.tsx                    # Upload tab (paste once, saves for today)
-│        │  ├─ MyScores.tsx                  # Personal stats/history by game and period
+│        │  ├─ GroupSettings.tsx             # Owner-only group settings (name/games/members)
+│        │  ├─ Settings.tsx                  # Personal settings (hide/show home games)
 │        │  ├─ Privacy.tsx                   # Privacy policy page
 │        │  └─ Terms.tsx                     # Terms of service page
 │        ├─ components/
@@ -99,7 +100,7 @@ DailyTracker/
 
 ## Data model and invariants (Supabase/Postgres)
 
-- `profiles` — linked to `auth.users`: `id uuid` (auth user id), `email`, `display_name`, `avatar_url`, `created_at`. Created by trigger on auth user insert.
+- `profiles` — linked to `auth.users`: `id uuid` (auth user id), `email`, `display_name`, `avatar_url`, `hidden_game_slugs text[]` (default empty = show all), `created_at`. Created by trigger on auth user insert.
 - `groups` — `id bigint identity`, `hex_code unique`, `name`, `owner_member_id uuid -> profiles(id)`, `created_at`.
 - `group_members` — join table: `PK(group_id, member_id)`, `nickname`, `joined_at`, `left_at NULL` (soft removal). Owner must remain an active member (enforced by app/RPC flow; do not hard-delete owner membership).
 - `group_games` — `PK(group_id, game_slug)`, `is_active`, `sort_order`. Catalog is source of truth for supported games.
@@ -109,6 +110,7 @@ DailyTracker/
 Key behaviors:
 - Upload once -> score appears in every group the member belongs to (via membership join/RLS), no row copying.
 - Each group's `group_games` controls display/rankings, not storage.
+- Personal home-page visibility is stored in `profiles.hidden_game_slugs` (empty = show all). Not group-scoped.
 - Auth: Supabase Google OAuth. Display name comes from auth profile metadata / `profiles`.
 - Paste handling: `detect()` selects candidate(s), `parseWith()` must succeed or upload is rejected. Store `raw_paste` verbatim.
 - Rankings: day/week/all use AVG(score_value) in the UI leaderboard; direction from `lowerIsBetter`.

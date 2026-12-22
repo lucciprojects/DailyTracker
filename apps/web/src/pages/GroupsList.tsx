@@ -48,16 +48,7 @@ export function GroupsList() {
 
   return (
     <div className="stack">
-      <Link className="hero-card" to="/me">
-        <div>
-          <div className="muted" style={{ marginBottom: ".25rem" }}>Personal tracker</div>
-          <div className="hero-title">Your scores</div>
-          <div className="muted">Stats and history by game</div>
-        </div>
-        <div className="hero-arrow">›</div>
-      </Link>
-
-      <div className="row between" style={{ marginTop: ".5rem" }}>
+      <div className="row between">
         <h2 className="section-title" style={{ margin: 0 }}>Your groups</h2>
         <div className="row" style={{ gap: ".5rem" }}>
           <button type="button" className={`small-btn ${mode === "join" ? "active" : ""}`} onClick={() => setMode(mode === "join" ? "none" : "join")}>Join</button>

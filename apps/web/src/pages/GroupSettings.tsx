@@ -101,7 +101,7 @@ export function GroupSettings() {
   return (
     <main className="page">
       <div className="topbar">
-        <Link to={`/g/${hex}`}>‹ Back</Link>
+        <Link className="btn-pill" to={`/g/${hex}`}>‹ Back</Link>
         <div className="brand">Settings</div>
         <span />
       </div>

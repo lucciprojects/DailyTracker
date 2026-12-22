@@ -14,23 +14,24 @@ import * as wordle from "./parsers/wordle.js";
 import type { GameDefinition } from "./types.js";
 
 export const games: GameDefinition[] = [
-  { slug: "wordle", name: "Wordle", scoreLabel: "guesses", lowerIsBetter: true, identify: wordle.identify, parse: wordle.parse },
-  { slug: "connections", name: "Connections", scoreLabel: "rows solved", lowerIsBetter: false, identify: connections.identify, parse: connections.parse },
-  { slug: "maptap", name: "MapTap", scoreLabel: "points", lowerIsBetter: false, identify: maptap.identify, parse: maptap.parse },
-  { slug: "krillion", name: "Krillion", scoreLabel: "score", lowerIsBetter: false, identify: krillion.identify, parse: krillion.parse },
-  { slug: "catfish", name: "Catfish", scoreLabel: "guesses", lowerIsBetter: true, identify: catfish.identify, parse: catfish.parse },
-  { slug: "jetish", name: "Jetish", scoreLabel: "meters", lowerIsBetter: false, identify: jetish.identify, parse: jetish.parse },
-  { slug: "ball360", name: "Ball 360", scoreLabel: "points", lowerIsBetter: false, identify: ball360.identify, parse: ball360.parse },
-  { slug: "farflung", name: "Farflung", scoreLabel: "km", lowerIsBetter: true, identify: farflung.identify, parse: farflung.parse },
-  { slug: "daily360", name: "Daily 360", scoreLabel: "points", lowerIsBetter: false, identify: daily360.identify, parse: daily360.parse },
-  { slug: "dailydozen", name: "Daily Dozen", scoreLabel: "points", lowerIsBetter: false, identify: dailydozen.identify, parse: dailydozen.parse },
+  { slug: "wordle", name: "Wordle", scoreLabel: "guesses", lowerIsBetter: true, playUrl: "https://www.nytimes.com/games/wordle/index.html", identify: wordle.identify, parse: wordle.parse },
+  { slug: "connections", name: "Connections", scoreLabel: "rows solved", lowerIsBetter: false, playUrl: "https://www.nytimes.com/games/connections/", identify: connections.identify, parse: connections.parse },
+  { slug: "maptap", name: "MapTap", scoreLabel: "points", lowerIsBetter: false, playUrl: "https://maptap.gg/", identify: maptap.identify, parse: maptap.parse },
+  { slug: "krillion", name: "Krillion", scoreLabel: "score", lowerIsBetter: false, playUrl: "https://krillion.io/", identify: krillion.identify, parse: krillion.parse },
+  { slug: "catfish", name: "Catfishing", scoreLabel: "guesses", lowerIsBetter: true, playUrl: "https://catfishing.net/", identify: catfish.identify, parse: catfish.parse },
+  { slug: "jetish", name: "Jetish", scoreLabel: "meters", lowerIsBetter: false, playUrl: "https://jetish.com/", identify: jetish.identify, parse: jetish.parse },
+  { slug: "ball360", name: "Ball 360", scoreLabel: "points", lowerIsBetter: false, playUrl: "https://ball360.app/", identify: ball360.identify, parse: ball360.parse },
+  { slug: "farflung", name: "Farflung", scoreLabel: "km", lowerIsBetter: true, playUrl: "https://farflung.game/", identify: farflung.identify, parse: farflung.parse },
+  { slug: "daily360", name: "Daily 360", scoreLabel: "points", lowerIsBetter: false, playUrl: "https://daily360.io/", identify: daily360.identify, parse: daily360.parse },
+  { slug: "dailydozen", name: "Daily Dozen", scoreLabel: "points", lowerIsBetter: false, playUrl: "https://dailydozen.io/", identify: dailydozen.identify, parse: dailydozen.parse },
 ];
 
-export const gameInfo: GameInfo[] = games.map(({ slug, name, scoreLabel, lowerIsBetter }) => ({
+export const gameInfo: GameInfo[] = games.map(({ slug, name, scoreLabel, lowerIsBetter, playUrl }) => ({
   slug,
   name,
   scoreLabel,
   lowerIsBetter,
+  playUrl,
 }));
 
 export const findGame = (slug: string): GameDefinition | undefined =>

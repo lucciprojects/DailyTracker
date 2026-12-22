@@ -185,7 +185,7 @@ export function GroupHome() {
       <div className="card"><DayTimeline scores={filtered} members={group.members} games={group.games} game={game} /></div>
       <div className="card"><ChatPanel hex={hex} /></div>
 
-      <Link className="fab-upload" to="/upload" aria-label="Upload score">+ Upload</Link>
+      <Link className="fab-upload" to="/home" aria-label="Add score">+ Score</Link>
       <footer className="page-footer"><a href="#/privacy">Privacy Policy</a> · <a href="#/terms">Terms of Service</a></footer>
     </main>
   );

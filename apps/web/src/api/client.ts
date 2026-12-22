@@ -165,6 +165,7 @@ export const api = {
         name: info?.name ?? gr.game_slug,
         scoreLabel: info?.scoreLabel ?? "score",
         lowerIsBetter: info?.lowerIsBetter ?? true,
+        playUrl: info?.playUrl ?? "",
         isActive: gr.is_active,
         sortOrder: gr.sort_order,
       };
@@ -339,6 +340,30 @@ export const api = {
   },
 
   getGames: async (): Promise<GamesResponse> => ({ games: gameInfo }),
+
+  getHiddenGames: async (): Promise<string[]> => {
+    const userId = await uid();
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("hidden_game_slugs")
+      .eq("id", userId)
+      .single();
+    if (error) {
+      // Migration 003 may not be applied yet; default to showing all games.
+      if (error.message.includes("hidden_game_slugs")) return [];
+      throw err(error.message);
+    }
+    return ((data as { hidden_game_slugs?: string[] | null } | null)?.hidden_game_slugs ?? []) as string[];
+  },
+
+  setHiddenGames: async (hiddenGameSlugs: string[]): Promise<void> => {
+    const userId = await uid();
+    const { error } = await supabase
+      .from("profiles")
+      .update({ hidden_game_slugs: hiddenGameSlugs })
+      .eq("id", userId);
+    if (error) throw err(error.message);
+  },
 
   setGroupGames: async (hex: string, body: SetGamesRequest): Promise<GamesResponse> => {
     const group = await getGroupRow(hex);

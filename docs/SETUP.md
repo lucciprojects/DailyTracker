@@ -14,6 +14,7 @@ Battle runs as a static React app backed by Supabase (Postgres + Google Auth). N
 1. Create a project at https://supabase.com.
 2. In **SQL Editor**, run `supabase/migrations/001_init.sql`.
    - If you already ran 001 before this update, also run `supabase/migrations/002_defaults_and_transfer.sql`.
+   - For personal home-page game visibility, also run `supabase/migrations/003_hidden_games.sql`.
 3. In **Authentication -> Providers -> Google**, enable Google and paste your Google Client ID/Secret.
 4. In **Authentication -> URL Configuration**, set:
    - Site URL: `https://battle.podu.dev` (or `http://localhost:5173` for local)

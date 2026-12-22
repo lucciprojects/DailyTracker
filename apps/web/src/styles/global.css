@@ -66,6 +66,7 @@ main.page {
   margin: 0.75rem 0;
 }
 .stack { display: grid; gap: 0.75rem; }
+.stack > .card { margin: 0; }
 .row { display: flex; gap: 0.75rem; align-items: center; }
 .row.between { justify-content: space-between; }
 .row.wrap { flex-wrap: wrap; }
@@ -343,3 +344,79 @@ td, th { padding: 0.5rem 0; border-bottom: 1px solid var(--line); text-align: le
   color: var(--muted);
 }
 .page-footer a { color: var(--muted); text-decoration: underline; }
+
+/* Home */
+.home-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.home-game-card { margin: 0; }
+.home-score { text-align: right; }
+.home-score-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.play-btn {
+  display: inline-block;
+  padding: .65rem 1rem;
+  border-radius: 10px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.play-btn:hover { filter: brightness(1.08); }
+
+.avg-list { display: flex; flex-direction: column; gap: .45rem; }
+.avg-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: .75rem;
+  align-items: center;
+  padding: .35rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: .92rem;
+}
+.avg-row:last-child { border-bottom: 0; }
+.avg-head { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+.avg-game { font-weight: 600; }
+
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .5rem 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.toggle-row:last-child { border-bottom: 0; }
+.toggle-row input { margin-top: .25rem; width: 18px; height: 18px; }
+
+.avg-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.avg-toggle:hover { filter: none; opacity: 0.95; }
+.avg-chevron { color: var(--muted); font-size: 1.1rem; line-height: 1; }
+
+.game-link { color: inherit; text-decoration: none; }
+.game-link:hover { color: inherit; text-decoration: none; }
+
+.home-card-action {
+  min-height: 42px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
