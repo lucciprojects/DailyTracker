@@ -116,11 +116,11 @@ export function Home() {
                   </div>
                 </div>
 
-                <div className="row between wrap" style={{ marginTop: ".75rem", gap: ".5rem", minHeight: "32px" }}>
+                <div className="row between wrap" style={{ marginTop: ".75rem", gap: ".5rem", minHeight: "38px" }}>
                   <div className="muted" style={{ fontSize: ".85rem" }}>
                     {score ? "Submitted today" : "Not played today"}
                   </div>
-                  <div className="row" style={{ gap: ".5rem", minHeight: "32px" }}>
+                  <div className="row" style={{ gap: ".5rem", minHeight: "38px" }}>
                     {score && (
                       <button type="button" className="small-btn" onClick={() => setOpenPaste(open ? null : g.slug)}>
                         {open ? "Hide paste" : "View paste"}
@@ -140,7 +140,7 @@ export function Home() {
         </div>
       )}
 
-      <div className="card stack" ref={uploadRef}>
+      <div className="card stack" ref={uploadRef} style={ {marginTop: ".25rem"} }>
         <button
           type="button"
           className="avg-toggle"
@@ -163,7 +163,7 @@ export function Home() {
         )}
       </div>
 
-      <div className="card stack">
+      <div className="card stack" style={ {marginTop: ".25rem"} }>
         <button
           type="button"
           className="avg-toggle"
