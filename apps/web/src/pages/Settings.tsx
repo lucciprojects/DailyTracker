@@ -1,15 +1,28 @@
-// Personal settings: choose which games appear on the home page.
+// Personal settings: home game visibility and appearance.
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 import { GamePicker } from "../components/GamePicker";
+import {
+  getThemePreference,
+  setThemePreferenceMode,
+  subscribeThemeChange,
+  type ThemePreference,
+} from "../lib/theme";
+
+const APPEARANCE_OPTIONS: { value: ThemePreference; label: string }[] = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "System" },
+];
 
 export function Settings() {
   const qc = useQueryClient();
   const gamesQ = useQuery({ queryKey: ["games"], queryFn: () => api.getGames() });
   const hiddenQ = useQuery({ queryKey: ["hiddenGames"], queryFn: () => api.getHiddenGames() });
+  const themePreference = useSyncExternalStore(subscribeThemeChange, getThemePreference, () => "system");
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -51,6 +64,31 @@ export function Settings() {
         <Link className="btn-pill" to="/home">‹ Home</Link>
         <div className="brand">Settings</div>
         <span />
+      </div>
+
+      <div className="card stack">
+        <div>
+          <h2 className="section-title" style={{ margin: 0 }}>Appearance</h2>
+          <p className="muted" style={{ margin: ".35rem 0 0" }}>Choose how Battle looks on this device.</p>
+        </div>
+        <div className="row wrap" role="group" aria-label="Appearance">
+          {APPEARANCE_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={`period-btn ${themePreference === option.value ? "active" : ""}`}
+              aria-pressed={themePreference === option.value}
+              onClick={() => setThemePreferenceMode(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <p className="muted" style={{ margin: 0, fontSize: ".9rem" }}>
+          {themePreference === "system"
+            ? "System matches your device appearance."
+            : `Using ${themePreference} mode.`}
+        </p>
       </div>
 
       <div className="card stack">
