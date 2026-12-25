@@ -1,12 +1,12 @@
 // Theme helpers. DOM data-theme is the applied source of truth; localStorage stores explicit user preference only.
 
 export type Theme = "light" | "dark";
-export type ThemePreference = "light" | "dark" | "system";
+export type ThemePreference = Theme | "system";
 
 const STORAGE_KEY = "theme";
 const THEME_EVENT = "themechange";
 
-function isTheme(value: unknown): value is Theme {
+const isTheme = (value: unknown): value is Theme => {
   return value === "light" || value === "dark";
 }
 
@@ -14,7 +14,8 @@ function readStoredPreference(): ThemePreference {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
     return isTheme(value) ? value : "system";
-  } catch {
+  } catch (error) {
+    console.warn("Failed to read theme preference.", error);
     return "system";
   }
 }
@@ -50,14 +51,16 @@ export function setThemePreferenceMode(preference: ThemePreference): void {
   if (preference === "system") {
     try {
       localStorage.removeItem(STORAGE_KEY);
-    } catch {
+    } catch (error) {
       // Ignore storage failures (private mode / restricted storage).
+      console.warn("Failed to clear theme preference.", error);
     }
   } else {
     try {
       localStorage.setItem(STORAGE_KEY, preference);
-    } catch {
+    } catch (error) {
       // Ignore storage failures (private mode / restricted storage).
+      console.warn("Failed to save theme preference.", error);
     }
   }
 
@@ -65,19 +68,23 @@ export function setThemePreferenceMode(preference: ThemePreference): void {
   notifyThemeChange();
 }
 
-export function subscribeThemeChange(onStoreChange: () => void): () => void {
-  const onThemeEvent = () => onStoreChange();
-  window.addEventListener(THEME_EVENT, onThemeEvent);
+export const subscribeThemeChange = (
+  onStoreChange: () => void
+): (() => void) => {
+  window.addEventListener(THEME_EVENT, onStoreChange);
+
   return () => {
-    window.removeEventListener(THEME_EVENT, onThemeEvent);
+    window.removeEventListener(THEME_EVENT, onStoreChange);
   };
-}
+};
 
 let removeThemeSync: (() => void) | null = null;
 
 export function initThemeSync(): () => void {
   if (typeof window === "undefined") return () => {};
-  if (removeThemeSync) return removeThemeSync;
+  if (removeThemeSync !== null) {
+    return removeThemeSync;
+  }
 
   const media = typeof window.matchMedia === "function"
     ? window.matchMedia("(prefers-color-scheme: dark)")

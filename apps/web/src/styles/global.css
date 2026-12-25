@@ -26,7 +26,7 @@
   --on-accent: #ffffff;
   --status-done: #34c759;
   --status-todo: #ff5f6d;
-  --status-ring: rgba(255, 255, 255, 0.03);
+  --status-ring: #ffffff08;
 }
 
 /* Light theme ! */
@@ -55,7 +55,7 @@
   --on-accent: #ffffff;
   --status-done: #248a3d;
   --status-todo: #d83a4a;
-  --status-ring: rgba(0, 0, 0, 0.06);
+  --status-ring: #0000000f;
 }
 
 * { box-sizing: border-box; }
@@ -178,7 +178,7 @@ main.page {
   color: var(--on-accent);
 }
 .bubble .meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
-.bubble.mine .meta { color: rgba(255, 255, 255, 0.82); }
+.bubble.mine .meta { color: #ffffffcc; }
 .actions { display: flex; gap: 0.75rem; align-items: end; flex-wrap: wrap; }
 .big-center {
   min-height: 80vh;
@@ -477,4 +477,10 @@ td, th { padding: 0.5rem 0; border-bottom: 1px solid var(--line); text-align: le
   display: flex;
   align-items: flex-start;
   justify-content: flex-end;
+}
+
+.appearance-select {
+  width: auto;
+  min-width: 110px;
+  padding: 0.45rem 0.75rem;
 }

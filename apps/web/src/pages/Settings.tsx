@@ -66,29 +66,22 @@ export function Settings() {
         <span />
       </div>
 
-      <div className="card stack">
-        <div>
-          <h2 className="section-title" style={{ margin: 0 }}>Appearance</h2>
-          <p className="muted" style={{ margin: ".35rem 0 0" }}>Choose how Battle looks on this device.</p>
-        </div>
-        <div className="row wrap" role="group" aria-label="Appearance">
+      <div className="card row between">
+        <label htmlFor="appearance">Appearance</label>
+        <select
+          id="appearance"
+          className="appearance-select"
+          value={themePreference}
+          onChange={(event) =>
+            setThemePreferenceMode(event.target.value as ThemePreference)
+          }
+        >
           {APPEARANCE_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className={`period-btn ${themePreference === option.value ? "active" : ""}`}
-              aria-pressed={themePreference === option.value}
-              onClick={() => setThemePreferenceMode(option.value)}
-            >
+            <option key={option.value} value={option.value}>
               {option.label}
-            </button>
+            </option>
           ))}
-        </div>
-        <p className="muted" style={{ margin: 0, fontSize: ".9rem" }}>
-          {themePreference === "system"
-            ? "System matches your device appearance."
-            : `Using ${themePreference} mode.`}
-        </p>
+        </select>
       </div>
 
       <div className="card stack">
