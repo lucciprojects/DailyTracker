@@ -1,15 +1,28 @@
-// Personal settings: choose which games appear on the home page.
+// Personal settings: home game visibility and appearance.
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 import { GamePicker } from "../components/GamePicker";
+import {
+  getThemePreference,
+  setThemePreferenceMode,
+  subscribeThemeChange,
+  type ThemePreference,
+} from "../lib/theme";
+
+const APPEARANCE_OPTIONS: { value: ThemePreference; label: string }[] = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "System" },
+];
 
 export function Settings() {
   const qc = useQueryClient();
   const gamesQ = useQuery({ queryKey: ["games"], queryFn: () => api.getGames() });
   const hiddenQ = useQuery({ queryKey: ["hiddenGames"], queryFn: () => api.getHiddenGames() });
+  const themePreference = useSyncExternalStore(subscribeThemeChange, getThemePreference, () => "system");
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -51,6 +64,24 @@ export function Settings() {
         <Link className="btn-pill" to="/home">‹ Home</Link>
         <div className="brand">Settings</div>
         <span />
+      </div>
+
+      <div className="card row between">
+        <label htmlFor="appearance">Appearance</label>
+        <select
+          id="appearance"
+          className="appearance-select"
+          value={themePreference}
+          onChange={(event) =>
+            setThemePreferenceMode(event.target.value as ThemePreference)
+          }
+        >
+          {APPEARANCE_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="card stack">

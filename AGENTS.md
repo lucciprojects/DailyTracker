@@ -41,7 +41,8 @@ DailyTracker/
 │        ├─ main.tsx                         # React root render
 │        ├─ App.tsx                          # Router, auth gate, tabbed shell
 │        ├─ lib/
-│        │  └─ supabase.ts                   # Supabase client (VITE_SUPABASE_URL/ANON_KEY)
+│        │  ├─ supabase.ts                   # Supabase client (VITE_SUPABASE_URL/ANON_KEY)
+│        │  └─ theme.ts                      # Theme preference helpers (resolve/apply/persist/sync, system mode)
 │        ├─ api/client.ts                    # Supabase-backed API layer (keeps UI calls simple)
 │        ├─ pages/
 │        │  ├─ Login.tsx                     # Google sign-in via Supabase OAuth
@@ -49,7 +50,9 @@ DailyTracker/
 │        │  ├─ GroupsList.tsx                # Your groups list + create/join
 │        │  ├─ GroupHome.tsx                 # Group hero, game cards, Today/Week/All, scores, chat
 │        │  ├─ GroupSettings.tsx             # Owner-only group settings (name/games/members)
-│        │  ├─ Settings.tsx                  # Personal settings (hide/show home games)
+│        │  ├─ Settings.tsx                  # Personal settings (appearance + hide/show home games)
+│        │  ├─ CreateGroup.tsx               # Legacy redirect to /groups
+│        │  ├─ JoinGroup.tsx                 # Legacy redirect to /groups
 │        │  ├─ Privacy.tsx                   # Privacy policy page
 │        │  └─ Terms.tsx                     # Terms of service page
 │        ├─ components/
@@ -65,7 +68,7 @@ DailyTracker/
 │        │  ├─ useGroup.ts                   # Group detail/config state
 │        │  ├─ useScores.ts                  # Score fetch/submit state
 │        │  └─ useMessages.ts                # Chat fetch/send state
-│        └─ styles/global.css                # Global dark styles/theme
+│        └─ styles/global.css                # Global styles and theme variables (dark + light)
 └─ packages/shared/                          # Types + game parsing shared by the web app
    ├─ package.json                           # Shared package manifest
    ├─ tsconfig.json                          # Shared TS config
